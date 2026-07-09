@@ -17,7 +17,7 @@
   {% for u in user_list %}
     <tr>
       <td>{{ u.id }}</td>
-      <td>{{ u.name }}</td>
+      <td><a href="{{ url_for('admin.user_detail', user_id=u.id) }}">{{ u.name }}</a></td>
       <td>{{ u.email }}</td>
       <td>{{ u.phone or '—' }}</td>
       <td><span class="badge {% if u.status == 'active' %}bg-success{% else %}bg-danger{% endif %}">{{ u.status }}</span></td>

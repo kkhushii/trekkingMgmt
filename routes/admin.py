@@ -65,7 +65,13 @@ def treks():
         treks = Trek.query.filter(db.or_(*conditions)).order_by(Trek.created_at.desc()).all()
     else:
         treks = Trek.query.order_by(Trek.created_at.desc()).all()
-    return render_template('admin/treks.html', treks=treks, query=query)
+
+    # Attach live booking count so we can show it in the table
+    trek_data = []
+    for t in treks:
+        booked = Booking.query.filter_by(trek_id=t.id, status='Booked').count()
+        trek_data.append({'trek': t, 'booked_count': booked})
+    return render_template('admin/treks.html', trek_data=trek_data, query=query)
 
 
 @admin_bp.route('/treks/new', methods=['GET', 'POST'])
@@ -115,8 +121,21 @@ def edit_trek(trek_id):
         trek.location = request.form['location'].strip()
         trek.difficulty = request.form['difficulty']
         trek.duration_days = int(request.form['duration_days'])
-        trek.total_slots = int(request.form['total_slots'])
-        trek.available_slots = int(request.form['available_slots'])
+
+        new_total = int(request.form['total_slots'])
+        new_available = int(request.form['available_slots'])
+        active_bookings = Booking.query.filter_by(trek_id=trek.id, status='Booked').count()
+
+        # Consistency check: total must be >= active bookings, available must equal total - active
+        if new_total < active_bookings:
+            flash(f'Cannot set total slots to {new_total} — there are already {active_bookings} active bookings.', 'danger')
+            return redirect(url_for('admin.edit_trek', trek_id=trek_id))
+        if new_available != (new_total - active_bookings):
+            flash(f'Available slots auto-corrected to {new_total - active_bookings} (total - {active_bookings} bookings).', 'info')
+            new_available = new_total - active_bookings
+
+        trek.total_slots = new_total
+        trek.available_slots = new_available
         trek.start_date = datetime.strptime(request.form['start_date'], '%Y-%m-%d').date()
         trek.end_date = datetime.strptime(request.form['end_date'], '%Y-%m-%d').date()
         trek.description = request.form.get('description', '').strip()
@@ -249,6 +268,15 @@ def activate_user(user_id):
     return redirect(url_for('admin.users'))
 
 
+@admin_bp.route('/users/<int:user_id>')
+@login_required
+@admin_required
+def user_detail(user_id):
+    user = User.query.get_or_404(user_id)
+    bookings = Booking.query.filter_by(user_id=user_id).order_by(Booking.booking_date.desc()).all()
+    return render_template('admin/user_detail.html', user=user, bookings=bookings)
+
+
 # ── Bookings ──────────────────────────────────────────────────────────────────
 
 @admin_bp.route('/bookings')
@@ -256,4 +284,13 @@ def activate_user(user_id):
 @admin_required
 def bookings():
     bookings = Booking.query.order_by(Booking.booking_date.desc()).all()
-    return render_template('admin/bookings.html', bookings=bookings)
+    return render_template('admin/bookings.html', bookings=bookings, trek=None)
+
+
+@admin_bp.route('/treks/<int:trek_id>/bookings')
+@login_required
+@admin_required
+def trek_bookings(trek_id):
+    trek = Trek.query.get_or_404(trek_id)
+    bookings = Booking.query.filter_by(trek_id=trek_id).order_by(Booking.booking_date.desc()).all()
+    return render_template('admin/bookings.html', bookings=bookings, trek=trek)

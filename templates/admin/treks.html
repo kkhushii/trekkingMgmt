@@ -11,17 +11,18 @@
   <button class="btn btn-outline-dark">Search</button>
 </form>
 
-{% if treks %}
+{% if trek_data %}
 <div class="table-responsive">
 <table class="table table-hover align-middle">
   <thead class="table-dark">
     <tr>
       <th>ID</th><th>Name</th><th>Location</th><th>Difficulty</th>
-      <th>Slots</th><th>Status</th><th>Staff</th><th>Start</th><th>Actions</th>
+      <th>Slots</th><th>Booked</th><th>Status</th><th>Staff</th><th>Start</th><th>Actions</th>
     </tr>
   </thead>
   <tbody>
-  {% for trek in treks %}
+  {% for item in trek_data %}
+    {% set trek = item.trek %}
     <tr>
       <td>{{ trek.id }}</td>
       <td>{{ trek.trek_name }}</td>
@@ -35,6 +36,11 @@
         </span>
       </td>
       <td>{{ trek.available_slots }}/{{ trek.total_slots }}</td>
+      <td>
+        <a href="{{ url_for('admin.trek_bookings', trek_id=trek.id) }}" class="text-decoration-none">
+          <span class="badge bg-primary">{{ item.booked_count }}</span>
+        </a>
+      </td>
       <td><span class="badge
           {% if trek.status == 'Open' %}bg-success
           {% elif trek.status == 'Pending' %}bg-warning text-dark

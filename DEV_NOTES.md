@@ -183,6 +183,15 @@ Staff can't log in immediately after registration — the login route checks `St
 | Blacklisted users denied login | `routes/auth.py` → `login()` | Checks `status == 'blacklisted'` |
 | Admin is pre-seeded, not registerable | `routes/auth.py` → `register()` | Blocks `role == 'admin'` in POST |
 | Bookings auto-complete when trek completes | `routes/staff.py` → `update_trek()` | `Booking.query.filter_by(status='Booked').update({'status': 'Completed'})` — bulk update in one query |
+| Slot count consistency enforced on manual edit | `routes/admin.py` → `edit_trek()` / `routes/staff.py` → `update_trek()` | If admin/staff sets `available_slots` inconsistent with actual bookings, it's auto-corrected to `total_slots - active_bookings` |
+| Seed script auto-reconciles slot drift | `seed.py` | On every run, verifies every trek's `available_slots` matches actual booking count; fixes if drifted |
+
+**On slot counting consistency:** `Trek.available_slots` is a **stored** field (not derived), which means it can theoretically drift from actual bookings if code has a bug or admin manually edits it. To prevent drift, we have three defenses:
+1. Booking + cancel flows always increment/decrement in the same transaction as the booking write.
+2. Admin/staff manual edit routes validate: `available_slots` must equal `total_slots - active_bookings`, else auto-correct.
+3. `seed.py` runs a full reconciliation pass on startup — if any drift exists, it's silently fixed.
+
+**Why not derive `available_slots` at read time?** We could compute it on every read via `total_slots - Booking.query.filter_by(status='Booked').count()`. That would be more correct but adds a query per trek per page load. For this scale (500 treks max), the stored-field-with-validation approach is fine and faster.
 
 **On cancellation:** Slot is restored to the pool, so someone else can grab it. But if a trek is marked Completed, freed slots are NOT restored — anyone who cancelled has already left the group.
 

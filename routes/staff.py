@@ -56,11 +56,17 @@ def update_trek(trek_id):
 
     new_slots = request.form.get('available_slots')
     new_status = request.form.get('status')
+    active_bookings = Booking.query.filter_by(trek_id=trek.id, status='Booked').count()
 
     if new_slots is not None:
         slots = int(new_slots)
         if slots < 0:
             flash('Slots cannot be negative.', 'danger')
+            return redirect(url_for('staff.trek_detail', trek_id=trek_id))
+        # Available slots must not exceed total_slots - actual bookings
+        max_allowed = trek.total_slots - active_bookings
+        if slots > max_allowed:
+            flash(f'Cannot set available slots to {slots} — {active_bookings} bookings exist. Max: {max_allowed}.', 'danger')
             return redirect(url_for('staff.trek_detail', trek_id=trek_id))
         trek.available_slots = slots
 
