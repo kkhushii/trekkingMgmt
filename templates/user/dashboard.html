@@ -4,6 +4,34 @@
 <h4 class="mb-1">Welcome, {{ current_user.name }} 👋</h4>
 <p class="text-muted mb-4">Find your next adventure below.</p>
 
+{% if stats.Booked + stats.Completed + stats.Cancelled > 0 %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card p-3 stat-card" style="border-color:#3498db">
+      <div class="text-muted small">Active Bookings</div>
+      <div class="fs-3 fw-bold">{{ stats.Booked }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card p-3 stat-card" style="border-color:#2ecc71">
+      <div class="text-muted small">Completed Treks</div>
+      <div class="fs-3 fw-bold">{{ stats.Completed }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card p-3 stat-card" style="border-color:#95a5a6">
+      <div class="text-muted small">Cancelled</div>
+      <div class="fs-3 fw-bold">{{ stats.Cancelled }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card p-3">
+      <canvas id="myStatsChart" height="80"></canvas>
+    </div>
+  </div>
+</div>
+{% endif %}
+
 <h5 class="mb-3">Open Treks</h5>
 {% if open_treks %}
 <div class="row g-3 mb-4">
@@ -21,7 +49,7 @@
         <p class="mb-1"><i class="bi bi-calendar"></i> {{ trek.start_date }}</p>
         <p class="mb-1"><i class="bi bi-people"></i> {{ trek.available_slots }} slots left</p>
         <p class="mb-2">₹{{ trek.price }}</p>
-        <a href="{{ url_for('user.treks') }}" class="btn btn-dark btn-sm w-100">View & Book</a>
+        <a href="{{ url_for('user.trek_detail', trek_id=trek.id) }}" class="btn btn-dark btn-sm w-100">View & Book</a>
       </div>
     </div>
   </div>
@@ -51,5 +79,22 @@
 </div>
 {% else %}
   <p class="text-muted"><a href="{{ url_for('user.treks') }}">Browse treks</a> to make your first booking!</p>
+{% endif %}
+
+{% if stats.Booked + stats.Completed + stats.Cancelled > 0 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+<script>
+  new Chart(document.getElementById('myStatsChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Booked','Completed','Cancelled'],
+      datasets: [{
+        data: [{{ stats.Booked }}, {{ stats.Completed }}, {{ stats.Cancelled }}],
+        backgroundColor: ['#3498db','#2ecc71','#95a5a6']
+      }]
+    },
+    options: { plugins: { legend: { display: false } }, cutout: '55%' }
+  });
+</script>
 {% endif %}
 {% endblock %}

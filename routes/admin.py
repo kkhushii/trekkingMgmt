@@ -26,12 +26,29 @@ def dashboard():
     total_staff = User.query.filter_by(role='staff').count()
     total_bookings = Booking.query.count()
     pending_staff = StaffProfile.query.filter_by(approval_status='pending').count()
+
+    # Trek status breakdown
+    from sqlalchemy import func
+    status_counts = dict(db.session.query(Trek.status, func.count(Trek.id)).group_by(Trek.status).all())
+    booking_counts = dict(db.session.query(Booking.status, func.count(Booking.id)).group_by(Booking.status).all())
+    difficulty_counts = dict(db.session.query(Trek.difficulty, func.count(Trek.id)).group_by(Trek.difficulty).all())
+
+    # Top 5 most-booked treks
+    top_treks_rows = db.session.query(
+        Trek.trek_name, func.count(Booking.id).label('n')
+    ).join(Booking, Booking.trek_id == Trek.id).group_by(Trek.id).order_by(func.count(Booking.id).desc()).limit(5).all()
+    top_treks = [[row[0], row[1]] for row in top_treks_rows]  # convert Row → list
+
     return render_template('admin/dashboard.html',
                            total_treks=total_treks,
                            total_users=total_users,
                            total_staff=total_staff,
                            total_bookings=total_bookings,
-                           pending_staff=pending_staff)
+                           pending_staff=pending_staff,
+                           status_counts=status_counts,
+                           booking_counts=booking_counts,
+                           difficulty_counts=difficulty_counts,
+                           top_treks=top_treks)
 
 
 # ── Trek Management ───────────────────────────────────────────────────────────
@@ -42,9 +59,10 @@ def dashboard():
 def treks():
     query = request.args.get('q', '').strip()
     if query:
-        treks = Trek.query.filter(
-            Trek.trek_name.ilike(f'%{query}%') | (Trek.id == query if query.isdigit() else False)
-        ).all()
+        conditions = [Trek.trek_name.ilike(f'%{query}%')]
+        if query.isdigit():
+            conditions.append(Trek.id == int(query))
+        treks = Trek.query.filter(db.or_(*conditions)).order_by(Trek.created_at.desc()).all()
     else:
         treks = Trek.query.order_by(Trek.created_at.desc()).all()
     return render_template('admin/treks.html', treks=treks, query=query)
@@ -112,6 +130,21 @@ def edit_trek(trek_id):
     return render_template('admin/trek_form.html', trek=trek, staff_list=staff_list)
 
 
+@admin_bp.route('/treks/<int:trek_id>/status', methods=['POST'])
+@login_required
+@admin_required
+def change_trek_status(trek_id):
+    trek = Trek.query.get_or_404(trek_id)
+    new_status = request.form.get('status')
+    if new_status in ('Pending', 'Approved', 'Open', 'Ongoing', 'Closed', 'Completed'):
+        trek.status = new_status
+        if new_status == 'Completed':
+            Booking.query.filter_by(trek_id=trek.id, status='Booked').update({'status': 'Completed'})
+        db.session.commit()
+        flash(f'Trek status changed to {new_status}.', 'success')
+    return redirect(url_for('admin.treks'))
+
+
 @admin_bp.route('/treks/<int:trek_id>/delete', methods=['POST'])
 @login_required
 @admin_required
@@ -132,9 +165,10 @@ def staff():
     query = request.args.get('q', '').strip()
     staff_query = User.query.filter_by(role='staff')
     if query:
-        staff_query = staff_query.filter(
-            User.name.ilike(f'%{query}%') | (User.id == int(query) if query.isdigit() else False)
-        )
+        conditions = [User.name.ilike(f'%{query}%')]
+        if query.isdigit():
+            conditions.append(User.id == int(query))
+        staff_query = staff_query.filter(db.or_(*conditions))
     staff_list = staff_query.order_by(User.created_at.desc()).all()
     return render_template('admin/staff.html', staff_list=staff_list, query=query)
 
@@ -185,9 +219,10 @@ def users():
     query = request.args.get('q', '').strip()
     user_query = User.query.filter_by(role='trekker')
     if query:
-        user_query = user_query.filter(
-            User.name.ilike(f'%{query}%') | (User.id == int(query) if query.isdigit() else False)
-        )
+        conditions = [User.name.ilike(f'%{query}%')]
+        if query.isdigit():
+            conditions.append(User.id == int(query))
+        user_query = user_query.filter(db.or_(*conditions))
     user_list = user_query.order_by(User.created_at.desc()).all()
     return render_template('admin/users.html', user_list=user_list, query=query)
 

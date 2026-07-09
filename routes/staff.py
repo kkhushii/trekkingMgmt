@@ -64,8 +64,11 @@ def update_trek(trek_id):
             return redirect(url_for('staff.trek_detail', trek_id=trek_id))
         trek.available_slots = slots
 
-    if new_status in ('Open', 'Closed', 'Completed'):
+    if new_status in ('Open', 'Ongoing', 'Closed', 'Completed'):
         trek.status = new_status
+        # When trek is completed, mark all active bookings as Completed too
+        if new_status == 'Completed':
+            Booking.query.filter_by(trek_id=trek.id, status='Booked').update({'status': 'Completed'})
 
     db.session.commit()
     flash('Trek updated.', 'success')

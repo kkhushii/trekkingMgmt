@@ -35,11 +35,30 @@
         </span>
       </td>
       <td>{{ trek.available_slots }}/{{ trek.total_slots }}</td>
-      <td><span class="badge bg-secondary">{{ trek.status }}</span></td>
+      <td><span class="badge
+          {% if trek.status == 'Open' %}bg-success
+          {% elif trek.status == 'Pending' %}bg-warning text-dark
+          {% elif trek.status == 'Approved' %}bg-info text-dark
+          {% elif trek.status == 'Ongoing' %}bg-primary
+          {% elif trek.status == 'Completed' %}bg-dark
+          {% else %}bg-secondary{% endif %}">
+          {{ trek.status }}
+        </span></td>
       <td>{{ trek.assigned_staff.name if trek.assigned_staff else '—' }}</td>
       <td>{{ trek.start_date }}</td>
       <td>
         <a href="{{ url_for('admin.edit_trek', trek_id=trek.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+        {% if trek.status == 'Pending' %}
+          <form method="POST" action="{{ url_for('admin.change_trek_status', trek_id=trek.id) }}" class="d-inline">
+            <input type="hidden" name="status" value="Open">
+            <button class="btn btn-sm btn-success">Approve & Open</button>
+          </form>
+        {% elif trek.status == 'Approved' %}
+          <form method="POST" action="{{ url_for('admin.change_trek_status', trek_id=trek.id) }}" class="d-inline">
+            <input type="hidden" name="status" value="Open">
+            <button class="btn btn-sm btn-outline-success">Open</button>
+          </form>
+        {% endif %}
         <form method="POST" action="{{ url_for('admin.delete_trek', trek_id=trek.id) }}" class="d-inline"
               onsubmit="return confirm('Delete this trek?')">
           <button class="btn btn-sm btn-outline-danger">Delete</button>

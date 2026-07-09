@@ -38,7 +38,7 @@
     <div class="col-md-4">
       <label class="form-label">Status</label>
       <select name="status" class="form-select">
-        {% for s in ['Pending','Approved','Open','Closed','Completed'] %}
+        {% for s in ['Pending','Approved','Open','Ongoing','Closed','Completed'] %}
           <option value="{{ s }}" {% if trek.status == s %}selected{% endif %}>{{ s }}</option>
         {% endfor %}
       </select>

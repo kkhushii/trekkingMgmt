@@ -26,7 +26,16 @@ def trekker_required(f):
 def dashboard():
     open_treks = Trek.query.filter_by(status='Open').order_by(Trek.start_date).limit(6).all()
     my_bookings = Booking.query.filter_by(user_id=current_user.id).order_by(Booking.booking_date.desc()).all()
-    return render_template('user/dashboard.html', open_treks=open_treks, my_bookings=my_bookings)
+
+    # Stats for user chart
+    stats = {
+        'Booked':    sum(1 for b in my_bookings if b.status == 'Booked'),
+        'Completed': sum(1 for b in my_bookings if b.status == 'Completed'),
+        'Cancelled': sum(1 for b in my_bookings if b.status == 'Cancelled'),
+    }
+
+    return render_template('user/dashboard.html', open_treks=open_treks,
+                           my_bookings=my_bookings, stats=stats)
 
 
 @user_bp.route('/treks')
@@ -49,6 +58,18 @@ def treks():
     treks = trek_query.order_by(Trek.start_date).all()
     return render_template('user/treks.html', treks=treks, query=query,
                            difficulty=difficulty, location=location)
+
+
+@user_bp.route('/treks/<int:trek_id>')
+@login_required
+@trekker_required
+def trek_detail(trek_id):
+    trek = Trek.query.get_or_404(trek_id)
+    # Check if user already has an active booking
+    already_booked = Booking.query.filter_by(
+        user_id=current_user.id, trek_id=trek_id
+    ).filter(Booking.status != 'Cancelled').first() is not None
+    return render_template('user/trek_detail.html', trek=trek, already_booked=already_booked)
 
 
 @user_bp.route('/treks/<int:trek_id>/book', methods=['POST'])

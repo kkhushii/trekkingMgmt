@@ -259,9 +259,107 @@ trekkingMgmt/
 - [x] Overbooking prevention
 - [x] Duplicate booking prevention
 - [x] Staff assignment enforcement
+- [x] Trek status "Ongoing" support
+- [x] Trek status breakdown on admin dashboard
+- [x] Auto-complete bookings when trek marked Completed
 
-### Optional (not yet done)
-- [ ] REST APIs (Flask-RESTful, JSON endpoints)
-- [ ] Charts (Chart.js for admin/staff/user stats)
-- [ ] Enhanced frontend/backend validation
-- [ ] Flask-Login security hardening
+### Done (Optional Enhancements)
+- [x] REST API endpoints (all 4 HTTP methods: GET, POST, PUT, DELETE)
+- [x] Charts on admin dashboard (doughnut + bar via Chart.js)
+- [x] Charts on staff dashboard (participants per trek)
+- [x] Charts on user dashboard (booking stats)
+- [x] Trek detail page for users (view before booking)
+- [x] Flask-Login integration
+- [x] Bootstrap responsive UI
+- [x] HTML5 form validation (min/max, required, type=email/number/date)
+
+---
+
+## 13. REST API Endpoints
+
+All endpoints under `/api/*`. Use the same session cookie as the web app (log in via `/login` first, then hit API).
+
+### Treks
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/treks` | Any logged-in user | List all treks (filters: `?status=Open&difficulty=Easy&location=Manali`) |
+| GET | `/api/treks/<id>` | Any logged-in user | Fetch one trek |
+| POST | `/api/treks` | Admin only | Create a new trek (JSON body) |
+| PUT | `/api/treks/<id>` | Admin only | Update a trek |
+| DELETE | `/api/treks/<id>` | Admin only | Delete a trek |
+
+### Bookings
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/bookings` | All | Admin sees all, staff sees for their treks, trekker sees own |
+| GET | `/api/bookings/<id>` | All (with ownership check) | Fetch one booking |
+| POST | `/api/bookings` | Trekker only | Book a trek (body: `{"trek_id": 3}`) |
+| DELETE | `/api/bookings/<id>` | Owner (trekker) | Cancel a booking |
+
+### Users
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/users?role=staff` | Admin only | List users (optionally filter by role) |
+| GET | `/api/users/<id>` | Admin only | Fetch one user |
+
+### Stats
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/stats` | All | Role-aware stats for dashboards |
+
+### Example curl usage
+
+```bash
+# 1. Login (saves cookie to file)
+curl -c cookies.txt -X POST http://127.0.0.1:5000/login \
+  -d "email=admin@trek.com&password=admin123"
+
+# 2. List all treks
+curl -b cookies.txt http://127.0.0.1:5000/api/treks
+
+# 3. Create a trek (admin only)
+curl -b cookies.txt -X POST http://127.0.0.1:5000/api/treks \
+  -H "Content-Type: application/json" \
+  -d '{
+    "trek_name": "New Adventure",
+    "location": "Ladakh",
+    "difficulty": "Hard",
+    "duration_days": 7,
+    "total_slots": 15,
+    "start_date": "2026-09-15",
+    "end_date": "2026-09-21",
+    "price": 15000
+  }'
+
+# 4. Update
+curl -b cookies.txt -X PUT http://127.0.0.1:5000/api/treks/10 \
+  -H "Content-Type: application/json" \
+  -d '{"status": "Open"}'
+
+# 5. Delete
+curl -b cookies.txt -X DELETE http://127.0.0.1:5000/api/treks/10
+```
+
+### Response format
+
+**Success (200/201):**
+```json
+{
+  "id": 1,
+  "trek_name": "Valley of Flowers",
+  "location": "Uttarakhand",
+  "difficulty": "Easy",
+  ...
+}
+```
+
+**Error (400/401/403/404):**
+```json
+{ "error": "Authentication required" }
+```
+
+---

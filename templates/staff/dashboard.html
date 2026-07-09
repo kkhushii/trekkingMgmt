@@ -4,6 +4,11 @@
 <h4 class="mb-4">My Assigned Treks</h4>
 
 {% if trek_data %}
+<div class="card p-3 mb-4">
+  <h6 class="mb-3">Participants Per Trek</h6>
+  <canvas id="participantsChart" height="80"></canvas>
+</div>
+
 <div class="row g-3">
   {% for item in trek_data %}
   <div class="col-md-6 col-lg-4">
@@ -29,6 +34,24 @@
   </div>
   {% endfor %}
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+<script>
+  const trekNames = {{ trek_data | map(attribute='trek.trek_name') | list | tojson }};
+  const counts    = {{ trek_data | map(attribute='booked_count') | list | tojson }};
+  new Chart(document.getElementById('participantsChart'), {
+    type: 'bar',
+    data: {
+      labels: trekNames,
+      datasets: [{ label: 'Participants', data: counts, backgroundColor: '#3498db' }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    }
+  });
+</script>
+
 {% else %}
   <p class="text-muted">No treks assigned to you yet. Please wait for admin to assign you a trek.</p>
 {% endif %}
