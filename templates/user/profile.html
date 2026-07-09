@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<h4 class="mb-4">My Profile</h4>
+<div class="card p-4" style="max-width:450px">
+<form method="POST">
+  <div class="mb-3">
+    <label class="form-label">Name</label>
+    <input type="text" name="name" class="form-control" value="{{ current_user.name }}" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Email <span class="text-muted small">(cannot change)</span></label>
+    <input type="email" class="form-control" value="{{ current_user.email }}" disabled>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Phone</label>
+    <input type="text" name="phone" class="form-control" value="{{ current_user.phone or '' }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">New Password <span class="text-muted small">(leave blank to keep current)</span></label>
+    <input type="password" name="new_password" class="form-control" minlength="6">
+  </div>
+  <button type="submit" class="btn btn-dark">Save Changes</button>
+</form>
+</div>
+{% endblock %}

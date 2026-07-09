@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h4 class="mb-4">Admin Dashboard</h4>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card stat-card p-3" style="border-color:#3498db">
+      <div class="text-muted small">Total Treks</div>
+      <div class="fs-2 fw-bold">{{ total_treks }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card stat-card p-3" style="border-color:#2ecc71">
+      <div class="text-muted small">Trekkers</div>
+      <div class="fs-2 fw-bold">{{ total_users }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card stat-card p-3" style="border-color:#e67e22">
+      <div class="text-muted small">Trek Staff</div>
+      <div class="fs-2 fw-bold">{{ total_staff }}
+        {% if pending_staff %}<span class="badge bg-warning text-dark fs-6">{{ pending_staff }} pending</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card stat-card p-3" style="border-color:#9b59b6">
+      <div class="text-muted small">Total Bookings</div>
+      <div class="fs-2 fw-bold">{{ total_bookings }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <a href="{{ url_for('admin.new_trek') }}" class="btn btn-dark w-100 py-3">
+      <i class="bi bi-plus-circle"></i> Create New Trek
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{{ url_for('admin.staff') }}" class="btn btn-outline-dark w-100 py-3">
+      <i class="bi bi-people"></i> Manage Staff
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{{ url_for('admin.bookings') }}" class="btn btn-outline-dark w-100 py-3">
+      <i class="bi bi-journal-check"></i> View All Bookings
+    </a>
+  </div>
+</div>
+{% endblock %}

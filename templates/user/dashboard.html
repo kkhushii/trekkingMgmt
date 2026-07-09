@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — TrekManage{% endblock %}
+{% block content %}
+<h4 class="mb-1">Welcome, {{ current_user.name }} 👋</h4>
+<p class="text-muted mb-4">Find your next adventure below.</p>
+
+<h5 class="mb-3">Open Treks</h5>
+{% if open_treks %}
+<div class="row g-3 mb-4">
+  {% for trek in open_treks %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title">{{ trek.trek_name }}</h5>
+        <p class="text-muted mb-1"><i class="bi bi-geo-alt"></i> {{ trek.location }}</p>
+        <p class="mb-1">
+          <span class="badge {% if trek.difficulty == 'Easy' %}bg-success{% elif trek.difficulty == 'Moderate' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+            {{ trek.difficulty }}
+          </span>
+        </p>
+        <p class="mb-1"><i class="bi bi-calendar"></i> {{ trek.start_date }}</p>
+        <p class="mb-1"><i class="bi bi-people"></i> {{ trek.available_slots }} slots left</p>
+        <p class="mb-2">₹{{ trek.price }}</p>
+        <a href="{{ url_for('user.treks') }}" class="btn btn-dark btn-sm w-100">View & Book</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+  <p class="text-muted mb-4">No open treks available right now.</p>
+{% endif %}
+
+<h5 class="mb-3">My Active Bookings</h5>
+{% set active = my_bookings | selectattr('status', 'equalto', 'Booked') | list %}
+{% if active %}
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+  <thead class="table-light"><tr><th>Trek</th><th>Location</th><th>Start</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for b in active %}
+    <tr>
+      <td>{{ b.trek.trek_name }}</td>
+      <td>{{ b.trek.location }}</td>
+      <td>{{ b.trek.start_date }}</td>
+      <td><span class="badge bg-primary">{{ b.status }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+  <p class="text-muted"><a href="{{ url_for('user.treks') }}">Browse treks</a> to make your first booking!</p>
+{% endif %}
+{% endblock %}

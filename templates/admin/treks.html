@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Treks — Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>All Treks</h4>
+  <a href="{{ url_for('admin.new_trek') }}" class="btn btn-dark btn-sm"><i class="bi bi-plus"></i> New Trek</a>
+</div>
+
+<form class="mb-3 d-flex gap-2" method="GET">
+  <input type="text" name="q" class="form-control" placeholder="Search by name or ID" value="{{ query }}">
+  <button class="btn btn-outline-dark">Search</button>
+</form>
+
+{% if treks %}
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+  <thead class="table-dark">
+    <tr>
+      <th>ID</th><th>Name</th><th>Location</th><th>Difficulty</th>
+      <th>Slots</th><th>Status</th><th>Staff</th><th>Start</th><th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for trek in treks %}
+    <tr>
+      <td>{{ trek.id }}</td>
+      <td>{{ trek.trek_name }}</td>
+      <td>{{ trek.location }}</td>
+      <td>
+        <span class="badge
+          {% if trek.difficulty == 'Easy' %}bg-success
+          {% elif trek.difficulty == 'Moderate' %}bg-warning text-dark
+          {% else %}bg-danger{% endif %}">
+          {{ trek.difficulty }}
+        </span>
+      </td>
+      <td>{{ trek.available_slots }}/{{ trek.total_slots }}</td>
+      <td><span class="badge bg-secondary">{{ trek.status }}</span></td>
+      <td>{{ trek.assigned_staff.name if trek.assigned_staff else '—' }}</td>
+      <td>{{ trek.start_date }}</td>
+      <td>
+        <a href="{{ url_for('admin.edit_trek', trek_id=trek.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+        <form method="POST" action="{{ url_for('admin.delete_trek', trek_id=trek.id) }}" class="d-inline"
+              onsubmit="return confirm('Delete this trek?')">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+  <p class="text-muted">No treks found.</p>
+{% endif %}
+{% endblock %}
