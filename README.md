@@ -16,7 +16,7 @@ A web-based trekking management system built with Flask for managing trek organi
 ```bash
 pip install -r requirements.txt
 python seed.py       # creates DB and seeds admin
-python app.py        # runs on http://127.0.0.1:5000
+python app.py        # runs on http://127.0.0.1:5001
 ```
 
 ## Default Admin Credentials

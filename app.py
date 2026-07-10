@@ -38,4 +38,6 @@ def create_app():
 
 if __name__ == '__main__':
     app = create_app()
-    app.run(debug=True)
+    # Port 5001 (macOS uses 5000 for AirPlay Receiver). Override with PORT env var.
+    import os
+    app.run(debug=True, port=int(os.environ.get('PORT', 5001)))
