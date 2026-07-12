@@ -1,34 +1,40 @@
 {% extends 'base.html' %}
 {% block title %}Trek History{% endblock %}
 {% block content %}
-<h4 class="mb-3">My Trekking History</h4>
+<div class="page-head animate__animated animate__fadeInUp">
+  <div>
+    <h1 class="page-title">Trekking History</h1>
+    <p class="page-sub">{{ bookings|length }} completed trek{% if bookings|length != 1 %}s{% endif %} — every summit counts</p>
+  </div>
+</div>
+
 {% if bookings %}
-<div class="table-responsive">
-<table class="table table-hover align-middle">
-  <thead class="table-dark">
-    <tr><th>Trek</th><th>Location</th><th>Difficulty</th><th>Duration</th><th>Completed</th></tr>
-  </thead>
-  <tbody>
-  {% for b in bookings %}
-    <tr>
-      <td>{{ b.trek.trek_name }}</td>
-      <td>{{ b.trek.location }}</td>
-      <td>
-        <span class="badge
-          {% if b.trek.difficulty == 'Easy' %}bg-success
-          {% elif b.trek.difficulty == 'Moderate' %}bg-warning text-dark
-          {% else %}bg-danger{% endif %}">
-          {{ b.trek.difficulty }}
-        </span>
-      </td>
-      <td>{{ b.trek.duration_days }} days</td>
-      <td>{{ b.trek.end_date }}</td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
+<div class="card table-shell animate__animated animate__fadeInUp d1">
+  <div class="table-responsive">
+    <table class="table table-modern align-middle">
+      <thead>
+        <tr><th>Trek</th><th>Location</th><th>Difficulty</th><th>Duration</th><th>Completed</th></tr>
+      </thead>
+      <tbody>
+      {% for b in bookings %}
+        <tr>
+          <td class="fw-semibold">{{ b.trek.trek_name }}</td>
+          <td class="text-muted">{{ b.trek.location }}</td>
+          <td><span class="grade {{ b.trek.difficulty|lower }}">{{ b.trek.difficulty }}</span></td>
+          <td><span class="num">{{ b.trek.duration_days }} days</span></td>
+          <td><span class="num">{{ b.trek.end_date }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% else %}
-  <p class="text-muted">No completed treks yet. Get out there! 🏔</p>
+<div class="card empty-state animate__animated animate__fadeInUp d1">
+  <div class="empty-icon"><i class="bi bi-flag"></i></div>
+  <h6>No summits yet</h6>
+  <p>Complete your first trek and it will show up here.</p>
+  <a href="{{ url_for('user.treks') }}" class="btn btn-pine btn-sm">Browse treks</a>
+</div>
 {% endif %}
 {% endblock %}

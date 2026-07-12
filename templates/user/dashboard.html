@@ -1,99 +1,152 @@
 {% extends 'base.html' %}
-{% block title %}Dashboard — TrekManage{% endblock %}
+{% block title %}Home — Ridgeline{% endblock %}
 {% block content %}
-<h4 class="mb-1">Welcome, {{ current_user.name }} 👋</h4>
-<p class="text-muted mb-4">Find your next adventure below.</p>
+{% set active = my_bookings | selectattr('status', 'equalto', 'Booked') | list %}
+{% set upcoming = active | sort(attribute='trek.start_date') %}
+{% set next_trip = upcoming | first %}
 
-{% if stats.Booked + stats.Completed + stats.Cancelled > 0 %}
-<div class="row g-3 mb-4">
-  <div class="col-md-3">
-    <div class="card p-3 stat-card" style="border-color:#3498db">
-      <div class="text-muted small">Active Bookings</div>
-      <div class="fs-3 fw-bold">{{ stats.Booked }}</div>
-    </div>
-  </div>
-  <div class="col-md-3">
-    <div class="card p-3 stat-card" style="border-color:#2ecc71">
-      <div class="text-muted small">Completed Treks</div>
-      <div class="fs-3 fw-bold">{{ stats.Completed }}</div>
-    </div>
-  </div>
-  <div class="col-md-3">
-    <div class="card p-3 stat-card" style="border-color:#95a5a6">
-      <div class="text-muted small">Cancelled</div>
-      <div class="fs-3 fw-bold">{{ stats.Cancelled }}</div>
-    </div>
-  </div>
-  <div class="col-md-3">
-    <div class="card p-3">
-      <canvas id="myStatsChart" height="80"></canvas>
-    </div>
+<div class="page-head animate__animated animate__fadeInUp">
+  <div>
+    <h1 class="page-title">Namaste, {{ current_user.name.split(' ')[0] }}</h1>
+    <p class="page-sub">{% if next_trip %}Your next adventure is locked in.{% else %}The mountains are waiting.{% endif %}</p>
   </div>
 </div>
+
+{% if next_trip %}
+<!-- ── The one block that matters: your upcoming trek ─────────────────── -->
+<a href="{{ url_for('user.trek_detail', trek_id=next_trip.trek_id) }}" class="d-block mb-3 animate__animated animate__fadeInUp d1" style="text-decoration:none">
+  <div class="hero-trek" style="background:linear-gradient(180deg, rgba(10,34,26,.22) 0%, rgba(10,34,26,.88) 100%), url('{{ trek_cover(next_trip.trek, 1600) }}') center/cover;">
+    <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+      <span class="hero-eyebrow">Your next trek</span>
+      {% set days = (next_trip.trek.start_date - today).days %}
+      <span class="countdown-chip">
+        {% if days > 1 %}<i class="bi bi-hourglass-split me-1"></i>Starts in <span class="num">{{ days }}</span> days
+        {% elif days == 1 %}<i class="bi bi-hourglass-split me-1"></i>Starts tomorrow
+        {% elif days == 0 %}<i class="bi bi-flag-fill me-1"></i>Starts today
+        {% else %}<i class="bi bi-play-fill me-1"></i>In progress{% endif %}
+      </span>
+    </div>
+    <div style="font-family:var(--font-display); font-size:clamp(1.5rem, 3.5vw, 2.2rem); font-weight:800; letter-spacing:-.02em; line-height:1.15;">
+      {{ next_trip.trek.trek_name }}
+    </div>
+    <div class="d-flex flex-wrap gap-3 mt-2" style="font-size:.88rem; opacity:.92">
+      <span><i class="bi bi-geo-alt me-1"></i>{{ next_trip.trek.location }}</span>
+      <span><i class="bi bi-calendar3 me-1"></i><span class="num">{{ next_trip.trek.start_date.strftime('%d %b') }} → {{ next_trip.trek.end_date.strftime('%d %b %Y') }}</span></span>
+      <span><i class="bi bi-clock me-1"></i><span class="num">{{ next_trip.trek.duration_days }}</span> days</span>
+      {% if next_trip.trek.assigned_staff %}
+      <span><i class="bi bi-person-badge me-1"></i>Guide: {{ next_trip.trek.assigned_staff.name }}</span>
+      {% endif %}
+    </div>
+    <div class="mt-3 d-flex gap-2 flex-wrap">
+      <span class="btn btn-sm" style="background:#fff; color:var(--pine); font-weight:700">Trek details <i class="bi bi-arrow-right ms-1"></i></span>
+      <span class="btn btn-sm" style="border:1px solid rgba(255,255,255,.45); color:#fff"><i class="bi bi-check2 me-1"></i>Booked</span>
+    </div>
+  </div>
+</a>
+
+<div class="mb-4 animate__animated animate__fadeInUp d2">
+  <div class="d-flex flex-wrap gap-2">
+    {% for b in upcoming[1:] %}
+    <a href="{{ url_for('user.trek_detail', trek_id=b.trek_id) }}" class="meta-chip">
+      <i class="bi bi-bookmark-check" style="color:var(--pine)"></i>&nbsp;{{ b.trek.trek_name }} · <span class="num">{{ b.trek.start_date.strftime('%d %b') }}</span>
+    </a>
+    {% endfor %}
+    <a href="{{ url_for('user.my_bookings') }}" class="meta-chip">All my bookings <i class="bi bi-arrow-right"></i></a>
+  </div>
+</div>
+
+{% else %}
+<!-- ── No booking yet: discovery is the hero ──────────────────────────── -->
+<a href="{{ url_for('user.treks') }}" class="d-block mb-4 animate__animated animate__fadeInUp d1" style="text-decoration:none">
+  <div class="hero-trek" style="background:linear-gradient(180deg, rgba(10,34,26,.28) 0%, rgba(10,34,26,.88) 100%), url('https://images.unsplash.com/photo-1454496522488-7a8e488e8606?q=75&w=1600&auto=format&fit=crop') center/cover;">
+    <span class="hero-eyebrow mb-2">Find your first summit</span>
+    <div style="font-family:var(--font-display); font-size:clamp(1.5rem, 3.5vw, 2.2rem); font-weight:800; letter-spacing:-.02em;">
+      Where to next?
+    </div>
+    <div class="mt-1" style="font-size:.9rem; opacity:.9; max-width:52ch;">
+      Handpicked Himalayan expeditions with verified guides — book your slot in two clicks.
+    </div>
+    <div class="mt-3">
+      <span class="btn btn-sm" style="background:#fff; color:var(--pine); font-weight:700">Browse open treks <i class="bi bi-arrow-right ms-1"></i></span>
+    </div>
+  </div>
+</a>
 {% endif %}
 
-<h5 class="mb-3">Open Treks</h5>
-{% if open_treks %}
-<div class="row g-3 mb-4">
-  {% for trek in open_treks %}
-  <div class="col-md-6 col-lg-4">
-    <div class="card h-100">
-      <div class="card-body">
-        <h5 class="card-title">{{ trek.trek_name }}</h5>
-        <p class="text-muted mb-1"><i class="bi bi-geo-alt"></i> {{ trek.location }}</p>
-        <p class="mb-1">
-          <span class="badge {% if trek.difficulty == 'Easy' %}bg-success{% elif trek.difficulty == 'Moderate' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
-            {{ trek.difficulty }}
-          </span>
-        </p>
-        <p class="mb-1"><i class="bi bi-calendar"></i> {{ trek.start_date }}</p>
-        <p class="mb-1"><i class="bi bi-people"></i> {{ trek.available_slots }} slots left</p>
-        <p class="mb-2">₹{{ trek.price }}</p>
-        <a href="{{ url_for('user.trek_detail', trek_id=trek.id) }}" class="btn btn-dark btn-sm w-100">View & Book</a>
+<!-- ── Discovery (secondary) ────────────────────────────────────────────── -->
+<section class="mb-4 animate__animated animate__fadeInUp d3">
+  <div class="d-flex align-items-end justify-content-between mb-3">
+    <h5 class="mb-0">{% if next_trip %}Continue exploring{% else %}Open treks{% endif %}</h5>
+    <a href="{{ url_for('user.treks') }}" style="font-size:.85rem; font-weight:600">See all <i class="bi bi-arrow-right"></i></a>
+  </div>
+  {% if open_treks %}
+  <div class="row g-3">
+    {% for trek in open_treks %}
+    <div class="col-12 col-sm-6 col-xl-4">
+      <div class="card hover-lift h-100">
+        <div class="cover-wrap">
+          <img class="trek-cover" src="{{ trek_cover(trek) }}" alt="{{ trek.trek_name }}"
+               loading="lazy" onerror="this.style.visibility='hidden'">
+          <span class="grade-float"><span class="grade {{ trek.difficulty|lower }}">{{ trek.difficulty }}</span></span>
+        </div>
+        <div class="card-body d-flex flex-column">
+          <div class="fw-bold" style="font-size:1.02rem">{{ trek.trek_name }}</div>
+          <div class="text-muted small mb-2"><i class="bi bi-geo-alt"></i> {{ trek.location }} · <span class="num">{{ trek.duration_days }} days</span></div>
+          <div class="text-muted small mb-3"><i class="bi bi-calendar3"></i> <span class="num">{{ trek.start_date }}</span></div>
+          {% set pct = (trek.available_slots / trek.total_slots * 100)|round|int if trek.total_slots else 0 %}
+          <div class="progress-slim mb-1"><div class="bar {% if pct == 0 %}none{% elif pct <= 25 %}low{% endif %}" style="width:{{ pct }}%"></div></div>
+          <div class="small text-muted mb-3"><span class="num">{{ trek.available_slots }}</span> slots left</div>
+          <div class="mt-auto d-flex align-items-center justify-content-between">
+            <div class="fw-bold" style="font-size:1.05rem"><span class="num">₹{{ '{:,.0f}'.format(trek.price) }}</span></div>
+            <a href="{{ url_for('user.trek_detail', trek_id=trek.id) }}" class="btn btn-pine btn-sm">View &amp; Book</a>
+          </div>
+        </div>
       </div>
     </div>
+    {% endfor %}
   </div>
-  {% endfor %}
-</div>
-{% else %}
-  <p class="text-muted mb-4">No open treks available right now.</p>
-{% endif %}
+  {% else %}
+  <div class="card empty-state">
+    <div class="empty-icon"><i class="bi bi-compass"></i></div>
+    <h6>No open treks right now</h6>
+    <p>New expeditions are posted regularly — check back soon.</p>
+    <a href="{{ url_for('user.treks') }}" class="btn btn-pine btn-sm">Browse treks</a>
+  </div>
+  {% endif %}
+</section>
 
-<h5 class="mb-3">My Active Bookings</h5>
-{% set active = my_bookings | selectattr('status', 'equalto', 'Booked') | list %}
-{% if active %}
-<div class="table-responsive">
-<table class="table table-hover align-middle">
-  <thead class="table-light"><tr><th>Trek</th><th>Location</th><th>Start</th><th>Status</th></tr></thead>
-  <tbody>
-  {% for b in active %}
-    <tr>
-      <td>{{ b.trek.trek_name }}</td>
-      <td>{{ b.trek.location }}</td>
-      <td>{{ b.trek.start_date }}</td>
-      <td><span class="badge bg-primary">{{ b.status }}</span></td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
-</div>
-{% else %}
-  <p class="text-muted"><a href="{{ url_for('user.treks') }}">Browse treks</a> to make your first booking!</p>
-{% endif %}
-
+<!-- ── Your journey (compact, keeps the booking-trends chart) ──────────── -->
 {% if stats.Booked + stats.Completed + stats.Cancelled > 0 %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+<section class="animate__animated animate__fadeInUp d4">
+  <div class="card">
+    <div class="card-body d-flex align-items-center gap-4 flex-wrap">
+      <div class="me-auto">
+        <h6 class="mb-1">Your journey so far</h6>
+        <p class="text-muted mb-3" style="font-size:.85rem">Every trail you've walked with us.</p>
+        <div class="d-flex gap-2 flex-wrap">
+          <span class="meta-chip"><i class="bi bi-bookmark-check" style="color:var(--blue-ink)"></i>&nbsp;<span class="num">{{ stats.Booked }}</span>&nbsp;upcoming</span>
+          <span class="meta-chip"><i class="bi bi-flag" style="color:var(--green-ink)"></i>&nbsp;<span class="num">{{ stats.Completed }}</span>&nbsp;completed</span>
+          <span class="meta-chip"><i class="bi bi-x-circle" style="color:var(--zinc-ink)"></i>&nbsp;<span class="num">{{ stats.Cancelled }}</span>&nbsp;cancelled</span>
+          <a href="{{ url_for('user.history') }}" class="meta-chip">View history <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+      <div id="myStatsChart" style="min-width:180px"></div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if stats.Booked + stats.Completed + stats.Cancelled > 0 %}
 <script>
-  new Chart(document.getElementById('myStatsChart'), {
-    type: 'doughnut',
-    data: {
-      labels: ['Booked','Completed','Cancelled'],
-      datasets: [{
-        data: [{{ stats.Booked }}, {{ stats.Completed }}, {{ stats.Cancelled }}],
-        backgroundColor: ['#3498db','#2ecc71','#95a5a6']
-      }]
-    },
-    options: { plugins: { legend: { display: false } }, cutout: '55%' }
+  rlChart('#myStatsChart', {
+    chart: { type: 'donut', height: 160 },
+    series: [{{ stats.Booked }}, {{ stats.Completed }}, {{ stats.Cancelled }}],
+    labels: ['Upcoming', 'Completed', 'Cancelled'],
+    colors: [RL.c.blue, RL.c.green, RL.c.zinc],
+    legend: { position: 'bottom' },
+    plotOptions: { pie: { donut: { size: '74%' } } }
   });
 </script>
 {% endif %}

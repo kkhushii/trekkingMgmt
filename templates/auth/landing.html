@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Ridgeline — Every summit, beautifully managed{% endblock %}
+{% block content %}
+<div class="topo-bg">
+  <div class="container py-5" style="max-width:1080px">
+
+    <!-- Hero -->
+    <div class="text-center pt-4 pb-5 animate__animated animate__fadeInUp">
+      <span class="meta-chip mb-3"><i class="bi bi-triangle-fill" style="font-size:.55rem; color:var(--pine)"></i> RIDGELINE · TREK OPERATIONS</span>
+      <h1 class="mt-3 mb-2" style="font-size:clamp(2.1rem, 5vw, 3.3rem); font-weight:800; letter-spacing:-.03em;">
+        Every summit,<br class="d-sm-none"> <span style="color:var(--pine)">beautifully managed.</span>
+      </h1>
+      <p class="mx-auto" style="max-width:54ch; color:var(--fg-muted); font-size:1.02rem;">
+        From first booking to final descent — trekkers grab slots in seconds,
+        guides run clean rosters, and operations sees everything, live.
+      </p>
+    </div>
+
+    <!-- Bento role selection -->
+    <div class="bento pb-4">
+
+      <a href="{{ url_for('auth.register', role='trekker') }}" class="bento-card bento-hero animate__animated animate__fadeInUp d1"
+         style="background:linear-gradient(180deg, rgba(10,34,26,.45) 0%, rgba(10,34,26,.88) 100%), url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=75&w=1600&auto=format&fit=crop') center 40%/cover;">
+        <span class="bento-tag">Most popular</span>
+        <div class="bento-icon"><i class="bi bi-compass"></i></div>
+        <div class="bento-title">I'm here to trek</div>
+        <p class="bento-text">
+          Browse curated Himalayan routes, grab your slot in two clicks,
+          and keep every summit in your logbook.
+        </p>
+        <div class="bento-cta">
+          <span class="btn btn-lg" style="background:#fff; color:var(--pine); font-weight:700;">Start exploring <i class="bi bi-arrow-right ms-1"></i></span>
+          <span style="font-size:.85rem; opacity:.8;">Free account · instant booking</span>
+        </div>
+      </a>
+
+      <a href="{{ url_for('auth.register', role='staff') }}" class="bento-card bento-side animate__animated animate__fadeInUp d2">
+        <span class="bento-tag">Admin-approved</span>
+        <div class="bento-icon"><i class="bi bi-flag"></i></div>
+        <div class="bento-title">I lead expeditions</div>
+        <p class="bento-text">Rosters, slots and trek status for every expedition you're assigned — no spreadsheets, no chaos.</p>
+        <div class="bento-cta"><span class="btn btn-ghost btn-sm">Apply as trek staff <i class="bi bi-arrow-right ms-1"></i></span></div>
+      </a>
+
+      <a href="{{ url_for('auth.login') }}?as=admin" class="bento-card bento-side animate__animated animate__fadeInUp d3">
+        <span class="bento-tag">Invite only</span>
+        <div class="bento-icon"><i class="bi bi-shield-lock"></i></div>
+        <div class="bento-title">I run the operation</div>
+        <p class="bento-text">The whole picture — every trek, guide, trekker and booking, live in one dashboard.</p>
+        <div class="bento-cta"><span class="btn btn-ghost btn-sm">Admin sign in <i class="bi bi-arrow-right ms-1"></i></span></div>
+      </a>
+
+    </div>
+
+    <!-- Feature strip -->
+    <div class="row g-3 pb-5 pt-2">
+      <div class="col-12 col-md-4 animate__animated animate__fadeInUp d4">
+        <div class="card h-100"><div class="card-body d-flex gap-3 align-items-center">
+          <div class="stat-icon"><i class="bi bi-lightning-charge"></i></div>
+          <div>
+            <div class="fw-bold" style="font-size:.95rem">Zero overbooking</div>
+            <div style="font-size:.8rem; color:var(--fg-muted)">Slot counts enforced server-side — always accurate</div>
+          </div>
+        </div></div>
+      </div>
+      <div class="col-12 col-md-4 animate__animated animate__fadeInUp d5">
+        <div class="card h-100"><div class="card-body d-flex gap-3 align-items-center">
+          <div class="stat-icon"><i class="bi bi-patch-check"></i></div>
+          <div>
+            <div class="fw-bold" style="font-size:.95rem">Vetted guides</div>
+            <div style="font-size:.8rem; color:var(--fg-muted)">Every guide reviewed and approved before they lead</div>
+          </div>
+        </div></div>
+      </div>
+      <div class="col-12 col-md-4 animate__animated animate__fadeInUp d6">
+        <div class="card h-100"><div class="card-body d-flex gap-3 align-items-center">
+          <div class="stat-icon"><i class="bi bi-journal-bookmark"></i></div>
+          <div>
+            <div class="fw-bold" style="font-size:.95rem">A complete logbook</div>
+            <div style="font-size:.8rem; color:var(--fg-muted)">Every trek recorded, from basecamp to summit</div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+
+    <p class="text-center pb-4" style="font-size:.8rem; color:var(--fg-faint)">
+      Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

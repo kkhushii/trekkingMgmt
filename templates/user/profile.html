@@ -1,26 +1,42 @@
 {% extends 'base.html' %}
 {% block title %}My Profile{% endblock %}
 {% block content %}
-<h4 class="mb-4">My Profile</h4>
-<div class="card p-4" style="max-width:450px">
-<form method="POST">
-  <div class="mb-3">
-    <label class="form-label">Name</label>
-    <input type="text" name="name" class="form-control" value="{{ current_user.name }}" required>
+<div class="page-head animate__animated animate__fadeInUp">
+  <div>
+    <h1 class="page-title">My Profile</h1>
+    <p class="page-sub">Manage your account details and password</p>
   </div>
-  <div class="mb-3">
-    <label class="form-label">Email <span class="text-muted small">(cannot change)</span></label>
-    <input type="email" class="form-control" value="{{ current_user.email }}" disabled>
+</div>
+
+<div class="card mx-auto animate__animated animate__fadeInUp d1" style="max-width:560px">
+  <div class="card-body p-4">
+    <form method="POST">
+      <div class="stat-label mb-3">Account</div>
+      <div class="mb-3">
+        <label class="form-label">Name</label>
+        <input type="text" name="name" class="form-control" value="{{ current_user.name }}" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" value="{{ current_user.email }}" disabled>
+        <div class="form-hint">Email cannot be changed.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Phone</label>
+        <input type="text" name="phone" class="form-control" value="{{ current_user.phone or '' }}">
+      </div>
+
+      <hr class="my-4">
+
+      <div class="stat-label mb-3">Security</div>
+      <div class="mb-4">
+        <label class="form-label">New Password</label>
+        <input type="password" name="new_password" class="form-control" minlength="6">
+        <div class="form-hint">Leave blank to keep your current password.</div>
+      </div>
+
+      <button type="submit" class="btn btn-pine">Save Changes</button>
+    </form>
   </div>
-  <div class="mb-3">
-    <label class="form-label">Phone</label>
-    <input type="text" name="phone" class="form-control" value="{{ current_user.phone or '' }}">
-  </div>
-  <div class="mb-3">
-    <label class="form-label">New Password <span class="text-muted small">(leave blank to keep current)</span></label>
-    <input type="password" name="new_password" class="form-control" minlength="6">
-  </div>
-  <button type="submit" class="btn btn-dark">Save Changes</button>
-</form>
 </div>
 {% endblock %}

@@ -1,146 +1,183 @@
 {% extends 'base.html' %}
 {% block title %}Admin Dashboard{% endblock %}
 {% block content %}
-<h4 class="mb-4">Admin Dashboard</h4>
+<div class="page-head animate__animated animate__fadeInUp">
+  <div>
+    <h1 class="page-title">Operations overview</h1>
+    <p class="page-sub">Everything across treks, staff and bookings</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('admin.new_trek') }}" class="btn btn-pine btn-sm"><i class="bi bi-plus-lg me-1"></i>New trek</a>
+    <a href="{{ url_for('admin.staff') }}" class="btn btn-ghost btn-sm"><i class="bi bi-person-badge me-1"></i>Staff</a>
+    <a href="{{ url_for('admin.bookings') }}" class="btn btn-ghost btn-sm"><i class="bi bi-journal-check me-1"></i>Bookings</a>
+  </div>
+</div>
 
-<div class="row g-3 mb-4">
-  <div class="col-sm-6 col-lg-3">
-    <div class="card stat-card p-3" style="border-color:#3498db">
-      <div class="text-muted small">Total Treks</div>
-      <div class="fs-2 fw-bold">{{ total_treks }}</div>
-    </div>
+{% if pending_staff %}
+<div class="card mb-4 animate__animated animate__fadeInUp d1" style="background:var(--amber-soft); border-color:transparent">
+  <div class="card-body d-flex align-items-center gap-3 flex-wrap">
+    <i class="bi bi-person-exclamation" style="font-size:1.35rem; color:var(--amber-ink)"></i>
+    <div><b>{{ pending_staff }}</b> staff application(s) awaiting approval</div>
+    <a href="{{ url_for('admin.staff') }}" class="btn btn-sm ms-auto" style="background:var(--amber-ink); color:#fff">Review now</a>
   </div>
-  <div class="col-sm-6 col-lg-3">
-    <div class="card stat-card p-3" style="border-color:#2ecc71">
-      <div class="text-muted small">Trekkers</div>
-      <div class="fs-2 fw-bold">{{ total_users }}</div>
-    </div>
-  </div>
-  <div class="col-sm-6 col-lg-3">
-    <div class="card stat-card p-3" style="border-color:#e67e22">
-      <div class="text-muted small">Trek Staff</div>
-      <div class="fs-2 fw-bold">{{ total_staff }}
-        {% if pending_staff %}<span class="badge bg-warning text-dark fs-6">{{ pending_staff }} pending</span>{% endif %}
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4 animate__animated animate__fadeInUp d2">
+  <div class="col-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon"><i class="bi bi-signpost-split"></i></div>
+      <div>
+        <div class="stat-label">Total treks</div>
+        <div class="stat-value">{{ total_treks }}</div>
       </div>
     </div>
   </div>
-  <div class="col-sm-6 col-lg-3">
-    <div class="card stat-card p-3" style="border-color:#9b59b6">
-      <div class="text-muted small">Total Bookings</div>
-      <div class="fs-2 fw-bold">{{ total_bookings }}</div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="bi bi-people"></i></div>
+      <div>
+        <div class="stat-label">Trekkers</div>
+        <div class="stat-value">{{ total_users }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon amber"><i class="bi bi-person-badge"></i></div>
+      <div>
+        <div class="stat-label">Trek staff</div>
+        <div class="stat-value">{{ total_staff }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon violet"><i class="bi bi-journal-check"></i></div>
+      <div>
+        <div class="stat-label">Bookings</div>
+        <div class="stat-value">{{ total_bookings }}</div>
+      </div>
     </div>
   </div>
 </div>
 
-<div class="row g-3 mb-4">
-  <div class="col-md-4">
-    <div class="card p-3">
-      <h6 class="mb-3">Treks by Status</h6>
-      <canvas id="statusChart" height="200"></canvas>
+<div class="mb-4 animate__animated animate__fadeInUp d3">
+  <div class="card table-shell">
+    <div class="card-body pb-0 d-flex align-items-center justify-content-between">
+      <h6 class="mb-0">Recent bookings</h6>
+      <a href="{{ url_for('admin.bookings') }}" style="font-size:.83rem; font-weight:600">View all bookings <i class="bi bi-arrow-right"></i></a>
     </div>
-  </div>
-  <div class="col-md-4">
-    <div class="card p-3">
-      <h6 class="mb-3">Bookings Status</h6>
-      <canvas id="bookingChart" height="200"></canvas>
-    </div>
-  </div>
-  <div class="col-md-4">
-    <div class="card p-3">
-      <h6 class="mb-3">Treks by Difficulty</h6>
-      <canvas id="difficultyChart" height="200"></canvas>
+    <div class="table-responsive">
+      <table class="table table-modern align-middle">
+        <thead>
+          <tr><th>ID</th><th>User</th><th>Trek</th><th>Booked on</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+        {% for b in recent_bookings %}
+          <tr>
+            <td><span class="num">{{ b.id }}</span></td>
+            <td class="fw-semibold">{{ b.user.name }}</td>
+            <td>{{ b.trek.trek_name }}</td>
+            <td><span class="num">{{ b.booking_date.strftime('%d %b %Y') }}</span></td>
+            <td><span class="badge-soft {% if b.status == 'Booked' %}blue{% elif b.status == 'Completed' %}green{% else %}zinc{% endif %}">{{ b.status }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center py-4" style="color:var(--fg-faint)">No bookings yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
     </div>
   </div>
 </div>
 
-<div class="row g-3">
-  <div class="col-md-6">
-    <div class="card p-3">
-      <h6 class="mb-3">Top 5 Most-Booked Treks</h6>
+<div class="row g-3 mb-4 animate__animated animate__fadeInUp d4">
+  <div class="col-12 col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h6 class="mb-3">Treks by status</h6>
+        <div id="statusChart"></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h6 class="mb-3">Booking status</h6>
+        <div id="bookingChart"></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h6 class="mb-3">Treks by difficulty</h6>
+        <div id="difficultyChart"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="animate__animated animate__fadeInUp d5">
+  <div class="card">
+    <div class="card-body">
+      <h6 class="mb-3">Top 5 most-booked treks</h6>
       {% if top_treks %}
-        <canvas id="topTreksChart" height="200"></canvas>
+        <div id="topTreksChart"></div>
       {% else %}
-        <p class="text-muted small mb-0">No bookings yet.</p>
+        <p class="mb-0" style="color:var(--fg-muted)">No bookings yet.</p>
       {% endif %}
     </div>
   </div>
-  <div class="col-md-6">
-    <div class="card p-3">
-      <h6 class="mb-3">Quick Actions</h6>
-      <div class="d-grid gap-2">
-        <a href="{{ url_for('admin.new_trek') }}" class="btn btn-dark">
-          <i class="bi bi-plus-circle"></i> Create New Trek
-        </a>
-        <a href="{{ url_for('admin.staff') }}" class="btn btn-outline-dark">
-          <i class="bi bi-people"></i> Manage Staff
-        </a>
-        <a href="{{ url_for('admin.bookings') }}" class="btn btn-outline-dark">
-          <i class="bi bi-journal-check"></i> View All Bookings
-        </a>
-      </div>
-    </div>
-  </div>
 </div>
+{% endblock %}
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+{% block scripts %}
 <script>
   const statusData = {{ status_counts|tojson }};
   const bookingData = {{ booking_counts|tojson }};
   const difficultyData = {{ difficulty_counts|tojson }};
   const topTreks = {{ top_treks|tojson }};
 
-  const palette = ['#3498db','#2ecc71','#e67e22','#9b59b6','#e74c3c','#1abc9c','#34495e'];
+  const SC = {'Open':RL.c.green,'Pending':RL.c.amber,'Approved':RL.c.blue,'Ongoing':RL.c.violet,'Closed':RL.c.zinc,'Completed':RL.c.zinc,'Booked':RL.c.blue,'Cancelled':RL.c.zinc};
 
-  new Chart(document.getElementById('statusChart'), {
-    type: 'doughnut',
-    data: {
-      labels: Object.keys(statusData),
-      datasets: [{ data: Object.values(statusData), backgroundColor: palette }]
-    },
-    options: { plugins: { legend: { position: 'bottom' } } }
+  rlChart('#statusChart', {
+    chart: { type: 'donut', height: 230 },
+    series: Object.values(statusData),
+    labels: Object.keys(statusData),
+    colors: Object.keys(statusData).map(k => SC[k] || RL.c.pine),
+    legend: { position: 'bottom' },
+    plotOptions: { pie: { donut: { size: '70%' } } },
+    stroke: { width: 2, colors: ['#FFFFFF'] }
   });
 
-  new Chart(document.getElementById('bookingChart'), {
-    type: 'doughnut',
-    data: {
-      labels: Object.keys(bookingData),
-      datasets: [{ data: Object.values(bookingData), backgroundColor: ['#3498db','#2ecc71','#95a5a6'] }]
-    },
-    options: { plugins: { legend: { position: 'bottom' } } }
+  rlChart('#bookingChart', {
+    chart: { type: 'donut', height: 230 },
+    series: Object.values(bookingData),
+    labels: Object.keys(bookingData),
+    colors: Object.keys(bookingData).map(k => SC[k] || RL.c.pine),
+    legend: { position: 'bottom' },
+    plotOptions: { pie: { donut: { size: '70%' } } },
+    stroke: { width: 2, colors: ['#FFFFFF'] }
   });
 
-  new Chart(document.getElementById('difficultyChart'), {
-    type: 'bar',
-    data: {
-      labels: Object.keys(difficultyData),
-      datasets: [{
-        label: 'Treks',
-        data: Object.values(difficultyData),
-        backgroundColor: ['#2ecc71','#f39c12','#e74c3c']
-      }]
-    },
-    options: {
-      plugins: { legend: { display: false } },
-      scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
-    }
+  rlChart('#difficultyChart', {
+    chart: { type: 'bar', height: 230 },
+    series: [{ name: 'Treks', data: Object.values(difficultyData) }],
+    xaxis: { categories: Object.keys(difficultyData) },
+    colors: [RL.c.green, RL.c.amber, RL.c.red],
+    plotOptions: { bar: { distributed: true, borderRadius: 6, columnWidth: '45%' } },
+    legend: { show: false },
+    yaxis: { labels: { formatter: v => Math.round(v) } }
   });
 
   {% if top_treks %}
-  new Chart(document.getElementById('topTreksChart'), {
-    type: 'bar',
-    data: {
-      labels: topTreks.map(t => t[0]),
-      datasets: [{
-        label: 'Bookings',
-        data: topTreks.map(t => t[1]),
-        backgroundColor: '#3498db'
-      }]
-    },
-    options: {
-      indexAxis: 'y',
-      plugins: { legend: { display: false } },
-      scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
-    }
+  rlChart('#topTreksChart', {
+    chart: { type: 'bar', height: 240 },
+    series: [{ name: 'Bookings', data: topTreks.map(t => t[1]) }],
+    colors: [RL.c.pine],
+    plotOptions: { bar: { horizontal: true, borderRadius: 6, barHeight: '55%' } },
+    xaxis: { categories: topTreks.map(t => t[0]), labels: { formatter: v => Math.round(v) } }
   });
   {% endif %}
 </script>

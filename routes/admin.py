@@ -17,6 +17,27 @@ def admin_required(f):
     return decorated
 
 
+def _parse_trek_form(form):
+    """Parse + validate the trek form. Returns (data, error_message)."""
+    try:
+        data = {
+            'duration_days': int(form['duration_days']),
+            'total_slots': int(form['total_slots']),
+            'price': float(form.get('price', 0) or 0),
+            'start_date': datetime.strptime(form['start_date'], '%Y-%m-%d').date(),
+            'end_date': datetime.strptime(form['end_date'], '%Y-%m-%d').date(),
+        }
+    except (ValueError, KeyError):
+        return None, 'Invalid input — check that numbers and dates are filled correctly.'
+    if data['duration_days'] < 1 or data['total_slots'] < 1:
+        return None, 'Duration and total slots must be at least 1.'
+    if data['price'] < 0:
+        return None, 'Price cannot be negative.'
+    if data['end_date'] < data['start_date']:
+        return None, 'End date cannot be before start date.'
+    return data, None
+
+
 @admin_bp.route('/dashboard')
 @login_required
 @admin_required
@@ -39,7 +60,10 @@ def dashboard():
     ).join(Booking, Booking.trek_id == Trek.id).group_by(Trek.id).order_by(func.count(Booking.id).desc()).limit(5).all()
     top_treks = [[row[0], row[1]] for row in top_treks_rows]  # convert Row → list
 
+    recent_bookings = Booking.query.order_by(Booking.booking_date.desc()).limit(5).all()
+
     return render_template('admin/dashboard.html',
+                           recent_bookings=recent_bookings,
                            total_treks=total_treks,
                            total_users=total_users,
                            total_staff=total_staff,
@@ -84,17 +108,22 @@ def new_trek():
     ).all()
 
     if request.method == 'POST':
+        data, error = _parse_trek_form(request.form)
+        if error:
+            flash(error, 'danger')
+            return redirect(url_for('admin.new_trek'))
+
         trek = Trek(
             trek_name=request.form['trek_name'].strip(),
             location=request.form['location'].strip(),
             difficulty=request.form['difficulty'],
-            duration_days=int(request.form['duration_days']),
-            total_slots=int(request.form['total_slots']),
-            available_slots=int(request.form['total_slots']),
-            start_date=datetime.strptime(request.form['start_date'], '%Y-%m-%d').date(),
-            end_date=datetime.strptime(request.form['end_date'], '%Y-%m-%d').date(),
+            duration_days=data['duration_days'],
+            total_slots=data['total_slots'],
+            available_slots=data['total_slots'],
+            start_date=data['start_date'],
+            end_date=data['end_date'],
             description=request.form.get('description', '').strip(),
-            price=float(request.form.get('price', 0)),
+            price=data['price'],
             assigned_staff_id=request.form.get('assigned_staff_id') or None,
             status='Pending'
         )
@@ -117,13 +146,22 @@ def edit_trek(trek_id):
     ).all()
 
     if request.method == 'POST':
+        data, error = _parse_trek_form(request.form)
+        if error:
+            flash(error, 'danger')
+            return redirect(url_for('admin.edit_trek', trek_id=trek_id))
+
         trek.trek_name = request.form['trek_name'].strip()
         trek.location = request.form['location'].strip()
         trek.difficulty = request.form['difficulty']
-        trek.duration_days = int(request.form['duration_days'])
+        trek.duration_days = data['duration_days']
 
-        new_total = int(request.form['total_slots'])
-        new_available = int(request.form['available_slots'])
+        new_total = data['total_slots']
+        try:
+            new_available = int(request.form['available_slots'])
+        except (ValueError, KeyError):
+            flash('Invalid available slots value.', 'danger')
+            return redirect(url_for('admin.edit_trek', trek_id=trek_id))
         active_bookings = Booking.query.filter_by(trek_id=trek.id, status='Booked').count()
 
         # Consistency check: total must be >= active bookings, available must equal total - active
@@ -136,10 +174,10 @@ def edit_trek(trek_id):
 
         trek.total_slots = new_total
         trek.available_slots = new_available
-        trek.start_date = datetime.strptime(request.form['start_date'], '%Y-%m-%d').date()
-        trek.end_date = datetime.strptime(request.form['end_date'], '%Y-%m-%d').date()
+        trek.start_date = data['start_date']
+        trek.end_date = data['end_date']
         trek.description = request.form.get('description', '').strip()
-        trek.price = float(request.form.get('price', 0))
+        trek.price = data['price']
         trek.assigned_staff_id = request.form.get('assigned_staff_id') or None
         trek.status = request.form['status']
         db.session.commit()
@@ -169,6 +207,12 @@ def change_trek_status(trek_id):
 @admin_required
 def delete_trek(trek_id):
     trek = Trek.query.get_or_404(trek_id)
+    # Treks with bookings can't be deleted — booking history must be preserved.
+    booking_count = Booking.query.filter_by(trek_id=trek.id).count()
+    if booking_count:
+        flash(f'Cannot delete "{trek.trek_name}" — it has {booking_count} booking(s). '
+              'Mark it Closed or Completed instead.', 'danger')
+        return redirect(url_for('admin.treks'))
     db.session.delete(trek)
     db.session.commit()
     flash('Trek deleted.', 'info')

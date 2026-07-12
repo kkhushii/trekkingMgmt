@@ -19,7 +19,7 @@ with app.app_context():
         admin = User(
             name='Admin',
             email='admin@trek.com',
-            password_hash=generate_password_hash('admin123'),
+            password_hash=generate_password_hash('admin123', method='pbkdf2:sha256'),
             role='admin',
             status='active'
         )

@@ -1,58 +1,111 @@
 {% extends 'base.html' %}
 {% block title %}Staff Dashboard{% endblock %}
 {% block content %}
-<h4 class="mb-4">My Assigned Treks</h4>
-
-{% if trek_data %}
-<div class="card p-3 mb-4">
-  <h6 class="mb-3">Participants Per Trek</h6>
-  <canvas id="participantsChart" height="80"></canvas>
+<div class="page-head animate__animated animate__fadeInUp">
+  <div>
+    <h1 class="page-title">My assigned treks</h1>
+    <p class="page-sub">{{ trek_data|length }} expedition(s) under your guidance</p>
+  </div>
 </div>
 
-<div class="row g-3">
+{% if trek_data %}
+{% set total_participants = trek_data|map(attribute='booked_count')|sum %}
+{% set open_count = trek_data|selectattr('trek.status', 'equalto', 'Open')|list|length %}
+<div class="row g-3 mb-4 animate__animated animate__fadeInUp d1">
+  <div class="col-12 col-sm-4">
+    <div class="stat-card h-100">
+      <div class="stat-icon"><i class="bi bi-signpost-split"></i></div>
+      <div>
+        <div class="stat-label">Assigned treks</div>
+        <div class="stat-value">{{ trek_data|length }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-4">
+    <div class="stat-card h-100">
+      <div class="stat-icon blue"><i class="bi bi-people"></i></div>
+      <div>
+        <div class="stat-label">Total participants</div>
+        <div class="stat-value">{{ total_participants }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-4">
+    <div class="stat-card h-100">
+      <div class="stat-icon amber"><i class="bi bi-door-open"></i></div>
+      <div>
+        <div class="stat-label">Open treks</div>
+        <div class="stat-value">{{ open_count }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-4 animate__animated animate__fadeInUp d2">
+  <div class="card-body">
+    <h6 class="mb-1">Participants per trek</h6>
+    <p class="text-muted mb-2" style="font-size:.8rem">Registered trekkers across your expeditions</p>
+    <div id="participantsChart"></div>
+  </div>
+</div>
+
+<div class="row g-3 animate__animated animate__fadeInUp d3">
   {% for item in trek_data %}
-  <div class="col-md-6 col-lg-4">
-    <div class="card h-100">
-      <div class="card-body">
-        <h5 class="card-title">{{ item.trek.trek_name }}</h5>
-        <p class="text-muted mb-1"><i class="bi bi-geo-alt"></i> {{ item.trek.location }}</p>
-        <p class="mb-1">
-          <span class="badge
-            {% if item.trek.difficulty == 'Easy' %}bg-success
-            {% elif item.trek.difficulty == 'Moderate' %}bg-warning text-dark
-            {% else %}bg-danger{% endif %}">
-            {{ item.trek.difficulty }}
+  <div class="col-12 col-sm-6 col-xl-4">
+    <div class="card hover-lift h-100">
+      <div class="cover-wrap">
+        <img class="trek-cover" src="{{ trek_cover(item.trek) }}" alt="{{ item.trek.trek_name }}"
+             loading="lazy" onerror="this.style.visibility='hidden'">
+        <span class="grade-float"><span class="grade {{ item.trek.difficulty|lower }}">{{ item.trek.difficulty }}</span></span>
+      </div>
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
+          <div class="fw-bold" style="font-size:1.02rem">{{ item.trek.trek_name }}</div>
+          {% set st = item.trek.status %}
+          <span class="badge-soft {% if st == 'Open' %}green{% elif st == 'Pending' %}amber{% elif st == 'Approved' %}blue{% elif st == 'Ongoing' %}violet{% else %}zinc{% endif %}">
+            {% if st == 'Completed' %}<i class="bi bi-check2"></i>{% endif %}{{ st }}
           </span>
-          <span class="badge bg-secondary ms-1">{{ item.trek.status }}</span>
-        </p>
-        <p class="mb-1"><i class="bi bi-people"></i> {{ item.booked_count }} registered participants</p>
-        <p class="mb-1"><i class="bi bi-calendar"></i> {{ item.trek.start_date }} → {{ item.trek.end_date }}</p>
-        <p class="mb-2">Slots: {{ item.trek.available_slots }}/{{ item.trek.total_slots }}</p>
-        <a href="{{ url_for('staff.trek_detail', trek_id=item.trek.id) }}" class="btn btn-dark btn-sm w-100">Manage</a>
+        </div>
+        <div class="text-muted mb-2" style="font-size:.82rem"><i class="bi bi-geo-alt"></i> {{ item.trek.location }}</div>
+
+        <div class="mb-1" style="font-size:.85rem"><i class="bi bi-people text-muted"></i> <span class="num">{{ item.booked_count }}</span> participants</div>
+        <div class="small text-muted mb-3"><i class="bi bi-calendar3"></i> <span class="num">{{ item.trek.start_date }} → {{ item.trek.end_date }}</span></div>
+
+        {% set pct = (item.trek.available_slots / item.trek.total_slots * 100)|round|int if item.trek.total_slots else 0 %}
+        <div class="d-flex align-items-center justify-content-between mb-1">
+          <span class="stat-label" style="font-size:.66rem">Slots</span>
+          <span class="num small">{{ item.trek.available_slots }}/{{ item.trek.total_slots }}</span>
+        </div>
+        <div class="progress-slim mb-3"><div class="bar {% if pct == 0 %}none{% elif pct <= 25 %}low{% endif %}" style="width:{{ pct }}%"></div></div>
+
+        <a href="{{ url_for('staff.trek_detail', trek_id=item.trek.id) }}" class="btn btn-pine btn-sm w-100 mt-auto">Manage</a>
       </div>
     </div>
   </div>
   {% endfor %}
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+{% else %}
+<div class="card empty-state animate__animated animate__fadeInUp d1">
+  <div class="empty-icon"><i class="bi bi-flag"></i></div>
+  <h6>No treks assigned yet</h6>
+  <p>The admin will assign you an expedition soon.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if trek_data %}
 <script>
   const trekNames = {{ trek_data | map(attribute='trek.trek_name') | list | tojson }};
   const counts    = {{ trek_data | map(attribute='booked_count') | list | tojson }};
-  new Chart(document.getElementById('participantsChart'), {
-    type: 'bar',
-    data: {
-      labels: trekNames,
-      datasets: [{ label: 'Participants', data: counts, backgroundColor: '#3498db' }]
-    },
-    options: {
-      plugins: { legend: { display: false } },
-      scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
-    }
+  rlChart('#participantsChart', {
+    chart: { type: 'bar', height: 60 + trekNames.length * 44 },
+    series: [{ name: 'Participants', data: counts }],
+    colors: [RL.c.pine],
+    plotOptions: { bar: { horizontal: true, borderRadius: 6, barHeight: '55%' } },
+    xaxis: { categories: trekNames, labels: { formatter: function (val) { return Math.round(val); } } }
   });
 </script>
-
-{% else %}
-  <p class="text-muted">No treks assigned to you yet. Please wait for admin to assign you a trek.</p>
 {% endif %}
 {% endblock %}

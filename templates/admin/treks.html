@@ -1,81 +1,94 @@
 {% extends 'base.html' %}
 {% block title %}Treks — Admin{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h4>All Treks</h4>
-  <a href="{{ url_for('admin.new_trek') }}" class="btn btn-dark btn-sm"><i class="bi bi-plus"></i> New Trek</a>
+<div class="page-head animate__animated animate__fadeInUp">
+  <div>
+    <h1 class="page-title">Treks</h1>
+    <p class="page-sub"><span class="num">{{ trek_data|length }}</span> trek(s) listed</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('admin.new_trek') }}" class="btn btn-pine"><i class="bi bi-plus-lg me-1"></i>New Trek</a>
+  </div>
 </div>
 
-<form class="mb-3 d-flex gap-2" method="GET">
+<form class="mb-3 d-flex gap-2 animate__animated animate__fadeInUp d1" method="GET" style="max-width:460px">
   <input type="text" name="q" class="form-control" placeholder="Search by name or ID" value="{{ query }}">
-  <button class="btn btn-outline-dark">Search</button>
+  <button class="btn btn-ghost">Search</button>
 </form>
 
 {% if trek_data %}
-<div class="table-responsive">
-<table class="table table-hover align-middle">
-  <thead class="table-dark">
-    <tr>
-      <th>ID</th><th>Name</th><th>Location</th><th>Difficulty</th>
-      <th>Slots</th><th>Booked</th><th>Status</th><th>Staff</th><th>Start</th><th>Actions</th>
-    </tr>
-  </thead>
-  <tbody>
-  {% for item in trek_data %}
-    {% set trek = item.trek %}
-    <tr>
-      <td>{{ trek.id }}</td>
-      <td>{{ trek.trek_name }}</td>
-      <td>{{ trek.location }}</td>
-      <td>
-        <span class="badge
-          {% if trek.difficulty == 'Easy' %}bg-success
-          {% elif trek.difficulty == 'Moderate' %}bg-warning text-dark
-          {% else %}bg-danger{% endif %}">
-          {{ trek.difficulty }}
-        </span>
-      </td>
-      <td>{{ trek.available_slots }}/{{ trek.total_slots }}</td>
-      <td>
-        <a href="{{ url_for('admin.trek_bookings', trek_id=trek.id) }}" class="text-decoration-none">
-          <span class="badge bg-primary">{{ item.booked_count }}</span>
-        </a>
-      </td>
-      <td><span class="badge
-          {% if trek.status == 'Open' %}bg-success
-          {% elif trek.status == 'Pending' %}bg-warning text-dark
-          {% elif trek.status == 'Approved' %}bg-info text-dark
-          {% elif trek.status == 'Ongoing' %}bg-primary
-          {% elif trek.status == 'Completed' %}bg-dark
-          {% else %}bg-secondary{% endif %}">
-          {{ trek.status }}
-        </span></td>
-      <td>{{ trek.assigned_staff.name if trek.assigned_staff else '—' }}</td>
-      <td>{{ trek.start_date }}</td>
-      <td>
-        <a href="{{ url_for('admin.edit_trek', trek_id=trek.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
-        {% if trek.status == 'Pending' %}
-          <form method="POST" action="{{ url_for('admin.change_trek_status', trek_id=trek.id) }}" class="d-inline">
-            <input type="hidden" name="status" value="Open">
-            <button class="btn btn-sm btn-success">Approve & Open</button>
-          </form>
-        {% elif trek.status == 'Approved' %}
-          <form method="POST" action="{{ url_for('admin.change_trek_status', trek_id=trek.id) }}" class="d-inline">
-            <input type="hidden" name="status" value="Open">
-            <button class="btn btn-sm btn-outline-success">Open</button>
-          </form>
-        {% endif %}
-        <form method="POST" action="{{ url_for('admin.delete_trek', trek_id=trek.id) }}" class="d-inline"
-              onsubmit="return confirm('Delete this trek?')">
-          <button class="btn btn-sm btn-outline-danger">Delete</button>
-        </form>
-      </td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
+<div class="card table-shell animate__animated animate__fadeInUp d2">
+  <div class="table-responsive">
+    <table class="table table-modern align-middle">
+      <thead>
+        <tr>
+          <th>ID</th><th>Trek</th><th>Difficulty</th><th>Slots</th><th>Booked</th>
+          <th>Status</th><th>Staff</th><th>Start</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for item in trek_data %}
+        {% set trek = item.trek %}
+        <tr>
+          <td><span class="num">{{ trek.id }}</span></td>
+          <td>
+            <div class="fw-semibold">{{ trek.trek_name }}</div>
+            <div class="small" style="color:var(--fg-muted)">{{ trek.location }}</div>
+          </td>
+          <td><span class="grade {{ trek.difficulty|lower }}">{{ trek.difficulty }}</span></td>
+          <td>
+            {% set pct = ((trek.available_slots / trek.total_slots * 100) if trek.total_slots else 0)|round|int %}
+            <span class="num">{{ trek.available_slots }}/{{ trek.total_slots }}</span>
+            <div class="progress-slim mt-1" style="width:70px">
+              <div class="bar {% if trek.available_slots == 0 %}none{% elif pct <= 25 %}low{% endif %}" style="width:{{ pct }}%"></div>
+            </div>
+          </td>
+          <td>
+            <a href="{{ url_for('admin.trek_bookings', trek_id=trek.id) }}" class="badge-soft blue"><span class="num">{{ item.booked_count }}</span></a>
+          </td>
+          <td>
+            {% if trek.status == 'Open' %}<span class="badge-soft green">{{ trek.status }}</span>
+            {% elif trek.status == 'Pending' %}<span class="badge-soft amber">{{ trek.status }}</span>
+            {% elif trek.status == 'Approved' %}<span class="badge-soft blue">{{ trek.status }}</span>
+            {% elif trek.status == 'Ongoing' %}<span class="badge-soft violet">{{ trek.status }}</span>
+            {% elif trek.status == 'Completed' %}<span class="badge-soft zinc"><i class="bi bi-check2"></i>{{ trek.status }}</span>
+            {% else %}<span class="badge-soft zinc">{{ trek.status }}</span>
+            {% endif %}
+          </td>
+          <td>{% if trek.assigned_staff %}{{ trek.assigned_staff.name }}{% else %}<span style="color:var(--fg-faint)">—</span>{% endif %}</td>
+          <td><span class="num">{{ trek.start_date }}</span></td>
+          <td>
+            <div class="d-flex gap-1 flex-wrap">
+              <a href="{{ url_for('admin.edit_trek', trek_id=trek.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+              {% if trek.status == 'Pending' %}
+                <form method="POST" action="{{ url_for('admin.change_trek_status', trek_id=trek.id) }}" class="d-inline">
+                  <input type="hidden" name="status" value="Open">
+                  <button class="btn btn-soft-green btn-sm">Approve &amp; Open</button>
+                </form>
+              {% elif trek.status == 'Approved' %}
+                <form method="POST" action="{{ url_for('admin.change_trek_status', trek_id=trek.id) }}" class="d-inline">
+                  <input type="hidden" name="status" value="Open">
+                  <button class="btn btn-soft-green btn-sm">Open</button>
+                </form>
+              {% endif %}
+              <form method="POST" action="{{ url_for('admin.delete_trek', trek_id=trek.id) }}" class="d-inline"
+                    onsubmit="return confirm('Delete this trek?')">
+                <button class="btn btn-soft-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% else %}
-  <p class="text-muted">No treks found.</p>
+<div class="card empty-state animate__animated animate__fadeInUp d2">
+  <div class="empty-icon"><i class="bi bi-signpost-split"></i></div>
+  <h6>No treks found</h6>
+  <p>Try a different search, or set up a new route to get started.</p>
+  <a href="{{ url_for('admin.new_trek') }}" class="btn btn-pine btn-sm"><i class="bi bi-plus-lg me-1"></i>New Trek</a>
+</div>
 {% endif %}
 {% endblock %}

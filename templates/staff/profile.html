@@ -1,34 +1,53 @@
 {% extends 'base.html' %}
 {% block title %}My Profile — Staff{% endblock %}
 {% block content %}
-<h4 class="mb-4">My Profile</h4>
-<div class="card p-4" style="max-width:500px">
-<form method="POST">
-  <div class="mb-3">
-    <label class="form-label">Name</label>
-    <input type="text" name="name" class="form-control" value="{{ current_user.name }}" required>
+<div class="page-head animate__animated animate__fadeInUp">
+  <div>
+    <h1 class="page-title">My profile</h1>
+    <p class="page-sub">Your public guide identity</p>
   </div>
-  <div class="mb-3">
-    <label class="form-label">Phone</label>
-    <input type="text" name="phone" class="form-control" value="{{ current_user.phone or '' }}">
+</div>
+
+<div class="card mx-auto animate__animated animate__fadeInUp d1" style="max-width:600px">
+  <div class="card-body">
+    <form method="POST">
+      <div class="stat-label mb-2">Profile</div>
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <label class="form-label">Name</label>
+          <input type="text" name="name" class="form-control" value="{{ current_user.name }}" required>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label">Phone</label>
+          <input type="text" name="phone" class="form-control" value="{{ current_user.phone or '' }}">
+        </div>
+      </div>
+
+      <div class="stat-label mb-2 mt-3">Guide credentials</div>
+      <div class="row g-3">
+        <div class="col-sm-5">
+          <label class="form-label">Experience (years)</label>
+          <input type="number" name="experience_years" class="form-control" min="0" value="{{ profile.experience_years or 0 }}">
+        </div>
+        <div class="col-sm-7">
+          <label class="form-label">Certifications</label>
+          <input type="text" name="certifications" class="form-control" value="{{ profile.certifications or '' }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Bio</label>
+          <textarea name="bio" class="form-control" rows="3">{{ profile.bio or '' }}</textarea>
+        </div>
+      </div>
+
+      <div class="stat-label mb-2 mt-3">Security</div>
+      <div>
+        <label class="form-label">New password</label>
+        <input type="password" name="new_password" class="form-control" minlength="6">
+        <div class="form-hint">Leave blank to keep your current password</div>
+      </div>
+
+      <button type="submit" class="btn btn-pine mt-4"><i class="bi bi-check2"></i> Save changes</button>
+    </form>
   </div>
-  <div class="mb-3">
-    <label class="form-label">Experience (years)</label>
-    <input type="number" name="experience_years" class="form-control" min="0" value="{{ profile.experience_years or 0 }}">
-  </div>
-  <div class="mb-3">
-    <label class="form-label">Certifications</label>
-    <input type="text" name="certifications" class="form-control" value="{{ profile.certifications or '' }}">
-  </div>
-  <div class="mb-3">
-    <label class="form-label">Bio</label>
-    <textarea name="bio" class="form-control" rows="3">{{ profile.bio or '' }}</textarea>
-  </div>
-  <div class="mb-3">
-    <label class="form-label">New Password <span class="text-muted small">(leave blank to keep current)</span></label>
-    <input type="password" name="new_password" class="form-control" minlength="6">
-  </div>
-  <button type="submit" class="btn btn-dark">Save Changes</button>
-</form>
 </div>
 {% endblock %}
