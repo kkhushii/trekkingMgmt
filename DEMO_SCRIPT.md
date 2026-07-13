@@ -1,8 +1,18 @@
-# 🎬 Demo Narration Script — Trekking Management Application
+# 🎬 Demo Narration Script — Trekking Management Application ("Ridgeline")
 
 > **Target: 6–8 minutes.** Read the *italic* parts aloud. **[ACTION]** = what to click/type.
 > **[BACKEND]** lines explain what happens in the code behind that click — say these to show
 > you understand the backend, not just the UI. The examiner is grading understanding.
+
+## ✅ Flow checklist (tick these off during the demo)
+
+1. Landing page at `/` — three role cards
+2. Trekker: home (upcoming trek + countdown) → browse/filter → book (slots drop) → cancel (slots restore)
+3. Guards: duplicate booking blocked · non-Open trek blocked · blacklisted login blocked
+4. Staff approval: register staff → login blocked ("pending") → admin approves → login works
+5. Staff: manage trek — slots, participant contact, Mark as Completed
+6. Admin: dashboard → create trek + assign staff → Approve & Open → delete-with-bookings refused
+7. API: open `/api/treks` in a tab
 
 ---
 
@@ -30,6 +40,7 @@ pip install -r requirements.txt
 **[ACTION]**
 ```bash
 python3 seed.py
+python3 seed_demo.py   # optional: fills the DB with realistic demo data
 ```
 
 **[BACKEND]** *"When this runs, it calls `db.create_all()`. That function reads my four model classes in models.py — User, Trek, Booking, and StaffProfile — and automatically generates the SQL CREATE TABLE statements. It then inserts the admin user, hashing the password with Werkzeug before storing it, so no password is ever saved in plain text. The result is a single SQLite file at instance/trekking.db."*
@@ -47,7 +58,7 @@ python3 app.py
 
 ## PART 3 — Architecture Overview (1:45 – 2:30)
 
-**[ACTION]** Open `http://127.0.0.1:5001` — login page appears.
+**[ACTION]** Open `http://127.0.0.1:5001` — the Ridgeline landing page appears with three role cards (Trekker / Trek Staff / Admin). Click through to sign in.
 
 *"Quickly, how it's structured. The app is split by role using Flask Blueprints — separate route files keep the code organized. The database has four linked tables."*
 
@@ -63,7 +74,7 @@ python3 app.py
 
 **[ACTION]** Point at dashboard stats + charts.
 
-**[BACKEND]** *"These numbers are live counts — the route runs `Trek.query.count()`, `Booking.query.count()`, and so on, on each load, so they're never stale. The charts are rendered by Chart.js, and I pass the data from Flask into the template as JSON using the tojson filter."*
+**[BACKEND]** *"These numbers are live counts — the route runs `Trek.query.count()`, `Booking.query.count()`, and so on, on each load, so they're never stale. The charts are rendered by ApexCharts, and I pass the data from Flask into the template as JSON using the tojson filter."*
 
 **[ACTION]** Go to **Treks** tab.
 
@@ -89,7 +100,7 @@ python3 app.py
 
 ## PART 5 — Trek Staff Role (4:15 – 5:15)
 
-**[ACTION]** Log out, log in: `staff1@trek.com` / `staff123`
+**[ACTION]** Log out, log in: `aarti@trek.com` / `staff123`
 
 **[BACKEND]** *"The staff dashboard doesn't fetch all treks — it filters with `Trek.query.filter_by(assigned_staff_id=current_user.id)`, so a staff member only ever sees their own assigned treks."*
 
@@ -107,7 +118,7 @@ python3 app.py
 
 ## PART 6 — User / Trekker Role (5:15 – 6:30)
 
-**[ACTION]** Log out, log in: `trekker1@test.com` / `trek123`
+**[ACTION]** Log out, log in: `priya@example.com` / `trek123`
 
 **[ACTION]** Go to **Browse Treks**, use filters.
 
@@ -148,11 +159,12 @@ python3 app.py
 | Role | Login | Password |
 |---|---|---|
 | Admin | `admin@trek.com` | `admin123` |
-| Staff | `staff1@trek.com` | `staff123` |
-| Trekker | `trekker1@test.com` | `trek123` |
+| Staff | `aarti@trek.com` | `staff123` |
+| Trekker | `priya@example.com` | `trek123` |
 
-**URL:** `http://127.0.0.1:5001` · **Pending staff:** `newstaff@trek.com` · **Closed trek:** Pin Bhaba Pass
+**URL:** `http://127.0.0.1:5001` · **Pending staff:** `ravi@trek.com` · **Non-bookable treks:** Chadar (Pending), Stok Kangri (Closed) · **Blacklisted:** `vikram@example.com`
 
 ## ⚠️ Before recording
-1. **Internet ON** — Bootstrap + Chart.js load from CDN; without it the page is unstyled and charts won't render.
-2. Optionally delete `instance/trekking.db` and re-run `seed.py` for a clean, genuine setup demo.
+1. **Internet ON** — Bootstrap, fonts, ApexCharts, Animate.css and trek cover images load from CDN; without it the page is unstyled and charts won't render.
+2. Optionally run `python3 seed_demo.py --reset` for a clean, fully-populated demo dataset.
+3. On the trekker home, the hero card shows Priya's next upcoming trek with a live countdown — open with that.

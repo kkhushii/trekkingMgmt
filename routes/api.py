@@ -138,6 +138,13 @@ def create_trek():
         return jsonify({'error': 'difficulty must be Easy/Moderate/Hard'}), 400
 
     try:
+        if int(data['duration_days']) < 1 or int(data['total_slots']) < 1:
+            return jsonify({'error': 'duration_days and total_slots must be at least 1'}), 400
+        if float(data.get('price', 0)) < 0:
+            return jsonify({'error': 'price cannot be negative'}), 400
+        if datetime.strptime(data['end_date'], '%Y-%m-%d') < datetime.strptime(data['start_date'], '%Y-%m-%d'):
+            return jsonify({'error': 'end_date cannot be before start_date'}), 400
+
         trek = Trek(
             trek_name=data['trek_name'].strip(),
             location=data['location'].strip(),
@@ -187,19 +194,37 @@ def update_trek(trek_id):
             if data['status'] not in ('Pending','Approved','Open','Ongoing','Closed','Completed'):
                 return jsonify({'error': 'Invalid status'}), 400
             trek.status = data['status']
+
+        # Validate the resulting state before committing
+        if trek.duration_days < 1 or trek.total_slots < 1 or trek.available_slots < 0:
+            db.session.rollback()
+            return jsonify({'error': 'duration/slots must be positive'}), 400
+        if (trek.price or 0) < 0:
+            db.session.rollback()
+            return jsonify({'error': 'price cannot be negative'}), 400
+        if trek.end_date < trek.start_date:
+            db.session.rollback()
+            return jsonify({'error': 'end_date cannot be before start_date'}), 400
+
         db.session.commit()
         return jsonify(trek_to_dict(trek))
     except (ValueError, KeyError) as e:
+        db.session.rollback()
         return jsonify({'error': f'Invalid data: {e}'}), 400
 
 
 @api_bp.route('/treks/<int:trek_id>', methods=['DELETE'])
 @api_admin_required
 def delete_trek(trek_id):
-    """DELETE /api/treks/<id> — delete a trek. Admin only."""
+    """DELETE /api/treks/<id> — delete a trek. Admin only.
+    Refused if the trek has bookings — booking history must be preserved."""
     trek = Trek.query.get(trek_id)
     if not trek:
         return jsonify({'error': 'Trek not found'}), 404
+    booking_count = Booking.query.filter_by(trek_id=trek.id).count()
+    if booking_count:
+        return jsonify({'error': f'Cannot delete trek — it has {booking_count} booking(s). '
+                                 'Mark it Closed or Completed instead.'}), 400
     db.session.delete(trek)
     db.session.commit()
     return jsonify({'message': f'Trek {trek_id} deleted'})

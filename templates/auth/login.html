@@ -1,26 +1,59 @@
 {% extends 'base.html' %}
-{% block title %}Login — TrekManage{% endblock %}
+{% block title %}Sign in — Ridgeline{% endblock %}
 {% block content %}
-<div class="row justify-content-center mt-5">
-  <div class="col-md-4">
-    <div class="card p-4">
-      <h4 class="mb-4 text-center"><i class="bi bi-mountains"></i> TrekManage</h4>
-      <h6 class="text-muted text-center mb-4">Sign in to your account</h6>
-      <form method="POST">
-        <div class="mb-3">
-          <label class="form-label">Email</label>
-          <input type="email" name="email" class="form-control" required autofocus>
+<div class="auth-split">
+  <div class="auth-wrap topo-bg">
+    <div class="auth-card animate__animated animate__fadeInUp">
+      <div class="text-center mb-4">
+        <span class="brand-mark mx-auto mb-3" style="width:44px; height:44px; border-radius:13px; display:flex;">
+          <i class="bi bi-triangle-fill" style="font-size:.95rem"></i>
+        </span>
+        <h1 style="font-size:1.45rem; font-weight:700; margin-bottom:.2rem;">Welcome back</h1>
+        <p style="color:var(--fg-muted); font-size:.88rem; margin:0;">The mountains kept your place.</p>
+      </div>
+
+      {% if request.args.get('as') == 'admin' %}
+      <div class="card mb-3" style="background:var(--pine-fainter); border-color:var(--pine-soft);">
+        <div class="card-body py-2 px-3 d-flex gap-2 align-items-center" style="font-size:.8rem; color:var(--pine);">
+          <i class="bi bi-shield-lock"></i>
+          Admin access is pre-provisioned — sign in with your admin credentials.
         </div>
-        <div class="mb-3">
-          <label class="form-label">Password</label>
-          <input type="password" name="password" class="form-control" required>
+      </div>
+      {% endif %}
+
+      <div class="card">
+        <div class="card-body p-4">
+          <form method="POST">
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" name="email" class="form-control" placeholder="you@example.com" required autofocus>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Password</label>
+              <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+            </div>
+            <div class="form-check mb-4">
+              <input class="form-check-input" type="checkbox" name="remember" id="remember">
+              <label class="form-check-label" for="remember" style="font-size:.85rem; color:var(--fg-muted)">Remember me</label>
+            </div>
+            <button type="submit" class="btn btn-pine w-100">Sign in <i class="bi bi-arrow-right ms-1"></i></button>
+          </form>
         </div>
-        <button type="submit" class="btn btn-dark w-100">Login</button>
-      </form>
-      <hr>
-      <p class="text-center mb-0 small">New here?
-        <a href="{{ url_for('auth.register') }}">Register as Trekker or Staff</a>
+      </div>
+
+      <p class="text-center mt-3" style="font-size:.85rem; color:var(--fg-muted)">
+        New to Ridgeline? <a href="{{ url_for('auth.register') }}">Create an account</a>
       </p>
+    </div>
+  </div>
+
+  <div class="auth-visual">
+    <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=75&w=1400&auto=format&fit=crop"
+         alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+    <div class="veil"></div>
+    <div class="quote">
+      <div class="q-line">"Somewhere between basecamp<br>and summit, you'll find out."</div>
+      <div class="q-sub">Pick up where the trail left off.</div>
     </div>
   </div>
 </div>

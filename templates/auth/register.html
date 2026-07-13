@@ -1,38 +1,82 @@
 {% extends 'base.html' %}
-{% block title %}Register — TrekManage{% endblock %}
+{% block title %}Create account — Ridgeline{% endblock %}
 {% block content %}
-<div class="row justify-content-center mt-5">
-  <div class="col-md-5">
-    <div class="card p-4">
-      <h5 class="mb-4 text-center">Create an Account</h5>
-      <form method="POST">
-        <div class="mb-3">
-          <label class="form-label">Full Name</label>
-          <input type="text" name="name" class="form-control" required>
+{% set pre = request.args.get('role', 'trekker') %}
+<div class="auth-split">
+  <div class="auth-wrap topo-bg">
+    <div class="auth-card animate__animated animate__fadeInUp" style="max-width:460px">
+      <div class="text-center mb-4">
+        <span class="brand-mark mx-auto mb-3" style="width:44px; height:44px; border-radius:13px; display:flex;">
+          <i class="bi bi-triangle-fill" style="font-size:.95rem"></i>
+        </span>
+        <h1 style="font-size:1.45rem; font-weight:700; margin-bottom:.2rem;">Join the expedition</h1>
+        <p style="color:var(--fg-muted); font-size:.88rem; margin:0;">Two clicks from the trailhead.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-body p-4">
+          <form method="POST">
+            <div class="mb-3">
+              <label class="form-label">I'm joining as</label>
+              <div class="role-pick">
+                <span>
+                  <input type="radio" name="role" value="trekker" id="role-trekker" {% if pre != 'staff' %}checked{% endif %}>
+                  <label for="role-trekker">
+                    <span class="rp-title"><i class="bi bi-compass"></i> Trekker</span>
+                    <span class="rp-hint">Book &amp; track expeditions</span>
+                  </label>
+                </span>
+                <span>
+                  <input type="radio" name="role" value="staff" id="role-staff" {% if pre == 'staff' %}checked{% endif %}>
+                  <label for="role-staff">
+                    <span class="rp-title"><i class="bi bi-flag"></i> Trek Staff</span>
+                    <span class="rp-hint">Guide assigned treks</span>
+                  </label>
+                </span>
+              </div>
+              <div class="form-hint"><i class="bi bi-info-circle me-1"></i>Staff applications are reviewed by an admin — you'll sign in once approved.</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Full name</label>
+              <input type="text" name="name" class="form-control" placeholder="Tenzing Norgay" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" name="email" class="form-control" placeholder="you@example.com" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Phone <span class="text-muted fw-normal">(optional)</span></label>
+              <input type="text" name="phone" class="form-control" placeholder="98xxxxxxxx">
+            </div>
+            <div class="row g-2 mb-4">
+              <div class="col-sm-6">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" placeholder="6+ characters" required minlength="6">
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label">Confirm password</label>
+                <input type="password" name="confirm_password" class="form-control" placeholder="Repeat it" required minlength="6">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-pine w-100">Create account <i class="bi bi-arrow-right ms-1"></i></button>
+          </form>
         </div>
-        <div class="mb-3">
-          <label class="form-label">Email</label>
-          <input type="email" name="email" class="form-control" required>
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Phone</label>
-          <input type="text" name="phone" class="form-control">
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Password</label>
-          <input type="password" name="password" class="form-control" required minlength="6">
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Register as</label>
-          <select name="role" class="form-select" required>
-            <option value="trekker">Trekker (User)</option>
-            <option value="staff">Trek Staff</option>
-          </select>
-        </div>
-        <button type="submit" class="btn btn-dark w-100">Register</button>
-      </form>
-      <hr>
-      <p class="text-center mb-0 small">Already have an account? <a href="{{ url_for('auth.login') }}">Login</a></p>
+      </div>
+
+      <p class="text-center mt-3" style="font-size:.85rem; color:var(--fg-muted)">
+        Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="auth-visual">
+    <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?q=75&w=1400&auto=format&fit=crop"
+         alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+    <div class="veil"></div>
+    <div class="quote">
+      <div class="q-line">"Every logbook starts<br>at page one."</div>
+      <div class="q-sub">Create your account and claim your first summit.</div>
     </div>
   </div>
 </div>

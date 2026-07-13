@@ -94,7 +94,7 @@ def profile():
         profile.bio = request.form.get('bio', '').strip()
         new_password = request.form.get('new_password', '')
         if new_password:
-            current_user.password_hash = generate_password_hash(new_password)
+            current_user.password_hash = generate_password_hash(new_password, method='pbkdf2:sha256')
         db.session.commit()
         flash('Profile updated.', 'success')
         return redirect(url_for('staff.profile'))

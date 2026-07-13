@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}404 — Off the trail{% endblock %}
+{% block content %}
+<div class="auth-wrap topo-bg">
+  <div class="text-center animate__animated animate__fadeInUp">
+    <div class="num" style="font-size:4.5rem; font-weight:700; color:var(--pine); line-height:1;">404</div>
+    <h1 style="font-size:1.3rem; font-weight:700; margin:.6rem 0 .3rem;">This trail doesn't exist</h1>
+    <p style="color:var(--fg-muted); font-size:.9rem; max-width:38ch; margin:0 auto 1.4rem;">
+      The page you're looking for was moved, removed, or never mapped.
+    </p>
+    <a href="/" class="btn btn-pine"><i class="bi bi-signpost me-1"></i> Back to basecamp</a>
+  </div>
+</div>
+{% endblock %}

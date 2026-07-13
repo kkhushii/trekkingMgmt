@@ -1,44 +1,55 @@
 {% extends 'base.html' %}
 {% block title %}Users — Admin{% endblock %}
 {% block content %}
-<h4 class="mb-3">Trekkers</h4>
+<div class="page-head animate__animated animate__fadeInUp">
+  <div>
+    <h1 class="page-title">Trekkers</h1>
+    <p class="page-sub"><span class="num">{{ user_list|length }}</span> registered trekker(s)</p>
+  </div>
+</div>
 
-<form class="mb-3 d-flex gap-2" method="GET">
+<form class="mb-3 d-flex gap-2 animate__animated animate__fadeInUp d1" method="GET" style="max-width:460px">
   <input type="text" name="q" class="form-control" placeholder="Search by name or ID" value="{{ query }}">
-  <button class="btn btn-outline-dark">Search</button>
+  <button class="btn btn-ghost">Search</button>
 </form>
 
-<div class="table-responsive">
-<table class="table table-hover align-middle">
-  <thead class="table-dark">
-    <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Joined</th><th>Actions</th></tr>
-  </thead>
-  <tbody>
-  {% for u in user_list %}
-    <tr>
-      <td>{{ u.id }}</td>
-      <td><a href="{{ url_for('admin.user_detail', user_id=u.id) }}">{{ u.name }}</a></td>
-      <td>{{ u.email }}</td>
-      <td>{{ u.phone or '—' }}</td>
-      <td><span class="badge {% if u.status == 'active' %}bg-success{% else %}bg-danger{% endif %}">{{ u.status }}</span></td>
-      <td>{{ u.created_at.strftime('%d %b %Y') }}</td>
-      <td>
-        {% if u.status == 'active' %}
-          <form method="POST" action="{{ url_for('admin.blacklist_user', user_id=u.id) }}"
-                onsubmit="return confirm('Blacklist {{ u.name }}?')" class="d-inline">
-            <button class="btn btn-sm btn-danger">Blacklist</button>
-          </form>
-        {% else %}
-          <form method="POST" action="{{ url_for('admin.activate_user', user_id=u.id) }}" class="d-inline">
-            <button class="btn btn-sm btn-success">Activate</button>
-          </form>
-        {% endif %}
-      </td>
-    </tr>
-  {% else %}
-    <tr><td colspan="7" class="text-muted text-center">No users found.</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
+<div class="card table-shell animate__animated animate__fadeInUp d2">
+  <div class="table-responsive">
+    <table class="table table-modern align-middle">
+      <thead>
+        <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Joined</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+      {% for u in user_list %}
+        <tr>
+          <td><span class="num">{{ u.id }}</span></td>
+          <td>
+            <a href="{{ url_for('admin.user_detail', user_id=u.id) }}" class="d-inline-flex align-items-center gap-2 fw-semibold">
+              <span class="avatar">{{ u.name[:1]|upper }}</span>{{ u.name }}
+            </a>
+          </td>
+          <td>{{ u.email }}</td>
+          <td>{% if u.phone %}<span class="num">{{ u.phone }}</span>{% else %}<span style="color:var(--fg-faint)">—</span>{% endif %}</td>
+          <td><span class="badge-soft {% if u.status == 'active' %}green{% else %}red{% endif %}">{{ u.status }}</span></td>
+          <td><span class="num">{{ u.created_at.strftime('%d %b %Y') }}</span></td>
+          <td>
+            {% if u.status == 'active' %}
+              <form method="POST" action="{{ url_for('admin.blacklist_user', user_id=u.id) }}"
+                    onsubmit="return confirm('Blacklist {{ u.name }}?')" class="d-inline">
+                <button class="btn btn-soft-danger btn-sm">Blacklist</button>
+              </form>
+            {% else %}
+              <form method="POST" action="{{ url_for('admin.activate_user', user_id=u.id) }}" class="d-inline">
+                <button class="btn btn-soft-green btn-sm">Activate</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="text-center py-4" style="color:var(--fg-faint)">No users found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}

@@ -10,7 +10,8 @@ auth_bp = Blueprint('auth', __name__)
 def index():
     if current_user.is_authenticated:
         return _redirect_by_role(current_user)
-    return redirect(url_for('auth.login'))
+    # Logged-out visitors get the landing page with role selection
+    return render_template('auth/landing.html')
 
 
 @auth_bp.route('/login', methods=['GET', 'POST'])
@@ -39,7 +40,9 @@ def login():
                 flash('Your staff account is pending admin approval.', 'warning')
                 return render_template('auth/login.html')
 
-        login_user(user)
+        # "Remember me" keeps the session across browser restarts
+        remember = request.form.get('remember') == 'on'
+        login_user(user, remember=remember)
         flash(f'Welcome back, {user.name}!', 'success')
         return _redirect_by_role(user)
 
@@ -58,9 +61,23 @@ def register():
         role = request.form.get('role', 'trekker')  # trekker or staff
         phone = request.form.get('phone', '').strip()
 
-        # Prevent admin registration via form
-        if role == 'admin':
+        # Only trekker/staff can self-register (admin is pre-seeded)
+        if role not in ('trekker', 'staff'):
             flash('Invalid registration.', 'danger')
+            return render_template('auth/register.html')
+
+        # Backend validation (HTML5 validation can be bypassed)
+        if not name or not email or not password:
+            flash('Name, email and password are required.', 'danger')
+            return render_template('auth/register.html')
+        if '@' not in email or '.' not in email.split('@')[-1]:
+            flash('Please enter a valid email address.', 'danger')
+            return render_template('auth/register.html')
+        if len(password) < 6:
+            flash('Password must be at least 6 characters.', 'danger')
+            return render_template('auth/register.html')
+        if password != request.form.get('confirm_password', ''):
+            flash('Passwords do not match.', 'danger')
             return render_template('auth/register.html')
 
         if User.query.filter_by(email=email).first():
@@ -70,7 +87,7 @@ def register():
         user = User(
             name=name,
             email=email,
-            password_hash=generate_password_hash(password),
+            password_hash=generate_password_hash(password, method='pbkdf2:sha256'),
             role=role,
             phone=phone,
             status='active'

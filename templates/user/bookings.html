@@ -1,43 +1,61 @@
 {% extends 'base.html' %}
 {% block title %}My Bookings{% endblock %}
 {% block content %}
-<h4 class="mb-3">My Bookings</h4>
+<div class="page-head animate__animated animate__fadeInUp">
+  <div>
+    <h1 class="page-title">My Bookings</h1>
+    <p class="page-sub">{{ bookings|length }} booking{% if bookings|length != 1 %}s{% endif %} on record</p>
+  </div>
+</div>
+
 {% if bookings %}
-<div class="table-responsive">
-<table class="table table-hover align-middle">
-  <thead class="table-dark">
-    <tr><th>Trek</th><th>Location</th><th>Start Date</th><th>Booked On</th><th>Trek Status</th><th>Booking</th><th>Action</th></tr>
-  </thead>
-  <tbody>
-  {% for b in bookings %}
-    <tr>
-      <td>{{ b.trek.trek_name }}</td>
-      <td>{{ b.trek.location }}</td>
-      <td>{{ b.trek.start_date }}</td>
-      <td>{{ b.booking_date.strftime('%d %b %Y') }}</td>
-      <td><span class="badge bg-secondary">{{ b.trek.status }}</span></td>
-      <td>
-        <span class="badge
-          {% if b.status == 'Booked' %}bg-primary
-          {% elif b.status == 'Completed' %}bg-success
-          {% else %}bg-secondary{% endif %}">
-          {{ b.status }}
-        </span>
-      </td>
-      <td>
-        {% if b.status == 'Booked' %}
-          <form method="POST" action="{{ url_for('user.cancel_booking', booking_id=b.id) }}"
-                onsubmit="return confirm('Cancel this booking?')">
-            <button class="btn btn-sm btn-outline-danger">Cancel</button>
-          </form>
-        {% endif %}
-      </td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
+<div class="card table-shell animate__animated animate__fadeInUp d1">
+  <div class="table-responsive">
+    <table class="table table-modern align-middle">
+      <thead>
+        <tr><th>Trek</th><th>Location</th><th>Start</th><th>Booked on</th><th>Trek status</th><th>Booking</th><th>Payment</th><th class="text-end">Action</th></tr>
+      </thead>
+      <tbody>
+      {% for b in bookings %}
+        <tr>
+          <td class="fw-semibold">{{ b.trek.trek_name }}</td>
+          <td class="text-muted">{{ b.trek.location }}</td>
+          <td><span class="num">{{ b.trek.start_date }}</span></td>
+          <td><span class="num">{{ b.booking_date.strftime('%d %b %Y') }}</span></td>
+          <td>
+            <span class="badge-soft {% if b.trek.status == 'Open' %}green{% elif b.trek.status == 'Pending' %}amber{% elif b.trek.status == 'Approved' %}blue{% elif b.trek.status == 'Ongoing' %}violet{% else %}zinc{% endif %}">
+              {% if b.trek.status == 'Completed' %}<i class="bi bi-check2"></i>{% endif %}{{ b.trek.status }}
+            </span>
+          </td>
+          <td>
+            <span class="badge-soft {% if b.status == 'Booked' %}blue{% elif b.status == 'Completed' %}green{% else %}zinc{% endif %}">{{ b.status }}</span>
+          </td>
+          <td>
+            <span class="badge-soft {% if b.payment_status == 'Paid' %}green{% else %}amber{% endif %}">{{ b.payment_status }}</span>
+          </td>
+          <td class="text-end">
+            <div class="d-flex gap-1 justify-content-end">
+              <a href="{{ url_for('user.trek_detail', trek_id=b.trek_id) }}" class="btn btn-ghost btn-sm">View</a>
+              {% if b.status == 'Booked' %}
+                <form method="POST" action="{{ url_for('user.cancel_booking', booking_id=b.id) }}"
+                      onsubmit="return confirm('Cancel this booking?')">
+                  <button class="btn btn-soft-danger btn-sm">Cancel</button>
+                </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% else %}
-  <p class="text-muted">You have no bookings yet. <a href="{{ url_for('user.treks') }}">Browse treks</a>.</p>
+<div class="card empty-state animate__animated animate__fadeInUp d1">
+  <div class="empty-icon"><i class="bi bi-bookmark"></i></div>
+  <h6>No bookings yet</h6>
+  <p>Find an expedition you love and reserve your spot.</p>
+  <a href="{{ url_for('user.treks') }}" class="btn btn-pine btn-sm">Browse treks</a>
+</div>
 {% endif %}
 {% endblock %}

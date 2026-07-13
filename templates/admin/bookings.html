@@ -2,38 +2,46 @@
 {% block title %}{% if trek %}Bookings for {{ trek.trek_name }}{% else %}All Bookings{% endif %} — Admin{% endblock %}
 {% block content %}
 {% if trek %}
-  <a href="{{ url_for('admin.treks') }}" class="btn btn-outline-secondary btn-sm mb-3"><i class="bi bi-arrow-left"></i> Back to Treks</a>
-  <h4 class="mb-1">Bookings for: {{ trek.trek_name }}</h4>
-  <p class="text-muted">{{ trek.location }} · {{ trek.available_slots }}/{{ trek.total_slots }} slots available · {{ bookings|length }} total booking(s)</p>
+  <a href="{{ url_for('admin.treks') }}" class="btn btn-ghost btn-sm mb-3 animate__animated animate__fadeInUp"><i class="bi bi-arrow-left me-1"></i>Back to Treks</a>
+  <div class="page-head animate__animated animate__fadeInUp">
+    <div>
+      <h1 class="page-title">{{ trek.trek_name }}</h1>
+      <p class="page-sub">{{ trek.location }} · <span class="num">{{ trek.available_slots }}/{{ trek.total_slots }}</span> slots available · <span class="num">{{ bookings|length }}</span> total booking(s)</p>
+    </div>
+  </div>
 {% else %}
-  <h4 class="mb-3">All Bookings</h4>
+  <div class="page-head animate__animated animate__fadeInUp">
+    <div>
+      <h1 class="page-title">All Bookings</h1>
+      <p class="page-sub"><span class="num">{{ bookings|length }}</span> booking(s) across all treks</p>
+    </div>
+  </div>
 {% endif %}
-<div class="table-responsive">
-<table class="table table-hover align-middle">
-  <thead class="table-dark">
-    <tr><th>ID</th><th>User</th>{% if not trek %}<th>Trek</th>{% endif %}<th>Booked On</th><th>Status</th><th>Payment</th></tr>
-  </thead>
-  <tbody>
-  {% for b in bookings %}
-    <tr>
-      <td>{{ b.id }}</td>
-      <td>{{ b.user.name }} <span class="text-muted small">({{ b.user.email }})</span></td>
-      {% if not trek %}<td>{{ b.trek.trek_name }}</td>{% endif %}
-      <td>{{ b.booking_date.strftime('%d %b %Y %H:%M') }}</td>
-      <td>
-        <span class="badge
-          {% if b.status == 'Booked' %}bg-primary
-          {% elif b.status == 'Completed' %}bg-success
-          {% else %}bg-secondary{% endif %}">
-          {{ b.status }}
-        </span>
-      </td>
-      <td>{{ b.payment_status }}</td>
-    </tr>
-  {% else %}
-    <tr><td colspan="{% if trek %}5{% else %}6{% endif %}" class="text-muted text-center">No bookings yet.</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
+
+<div class="card table-shell animate__animated animate__fadeInUp d1">
+  <div class="table-responsive">
+    <table class="table table-modern align-middle">
+      <thead>
+        <tr><th>ID</th><th>User</th>{% if not trek %}<th>Trek</th>{% endif %}<th>Booked On</th><th>Status</th><th>Payment</th></tr>
+      </thead>
+      <tbody>
+      {% for b in bookings %}
+        <tr>
+          <td><span class="num">{{ b.id }}</span></td>
+          <td>
+            <div class="fw-semibold">{{ b.user.name }}</div>
+            <div class="small" style="color:var(--fg-muted)">{{ b.user.email }}</div>
+          </td>
+          {% if not trek %}<td>{{ b.trek.trek_name }}</td>{% endif %}
+          <td><span class="num">{{ b.booking_date.strftime('%d %b %Y %H:%M') }}</span></td>
+          <td><span class="badge-soft {% if b.status == 'Booked' %}blue{% elif b.status == 'Completed' %}green{% else %}zinc{% endif %}">{{ b.status }}</span></td>
+          <td><span class="badge-soft {% if b.payment_status == 'Paid' %}green{% elif b.payment_status == 'Pending' %}amber{% else %}zinc{% endif %}">{{ b.payment_status }}</span></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="{% if trek %}5{% else %}6{% endif %}" class="text-center py-4" style="color:var(--fg-faint)">No bookings yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}

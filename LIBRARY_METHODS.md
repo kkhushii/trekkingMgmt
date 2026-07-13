@@ -25,6 +25,9 @@ examiner might ask you to add live. Organised by library.
 | `request.args.get('q')` | routes | Reads URL query parameters (`?q=...`) |
 | `request.get_json()` | `api.py` | Parses JSON body of an API request |
 | `jsonify({...})` | `api.py` | Converts a Python dict → JSON response |
+| `@app.errorhandler(404)` / `(500)` | `app.py` | Custom error pages; returns JSON instead for `/api/*` paths (checks `request.path`) |
+| `app.jinja_env.globals['trek_cover'] = fn` | `app.py` | Registers a Python function as a global callable in every template (used for trek cover images) |
+| `os.makedirs(path, exist_ok=True)` | `app.py` | Auto-creates the `instance/` folder so fresh clones run without setup |
 
 ### Extra Flask things you might be asked to add
 | What | Syntax | Use case |
@@ -120,7 +123,7 @@ examiner might ask you to add live. Organised by library.
 | `login_manager.login_view = 'auth.login'` | `app.py` | Where to redirect if not logged in |
 | `@login_manager.user_loader` | `app.py` | Tells Flask-Login how to load a user from session |
 | `UserMixin` | `models.py` (User inherits it) | Gives User the methods Flask-Login needs (`is_authenticated`, `get_id`, etc.) |
-| `login_user(user)` | `auth.py` login | Logs the user in (sets session cookie) |
+| `login_user(user, remember=...)` | `auth.py` login | Logs the user in (sets session cookie); `remember=True` (the "Remember me" checkbox) keeps the session across browser restarts |
 | `logout_user()` | `auth.py` logout | Logs the user out |
 | `@login_required` | protected routes | Blocks access if not logged in |
 | `current_user` | everywhere | The currently logged-in user object |
@@ -147,7 +150,7 @@ examiner might ask you to add live. Organised by library.
 
 | What | Used as | What it does |
 |---|---|---|
-| `generate_password_hash('pw')` | register + seed | Hashes a password (PBKDF2 + random salt) before storing |
+| `generate_password_hash(pw, method='pbkdf2:sha256')` | register + seed + profile password change | Hashes a password (PBKDF2-SHA256 + random salt) before storing. Method is pinned because Werkzeug's default (`scrypt`) is missing on some Python builds |
 | `check_password_hash(hash, 'pw')` | login | Verifies a plain password against the stored hash → True/False |
 
 **Key viva point:** passwords are NEVER stored as plain text. Even if the DB leaks, hashes can't be reversed. Every hash is different because of the random salt, but `check_password_hash` still verifies correctly.
@@ -155,7 +158,6 @@ examiner might ask you to add live. Organised by library.
 ### Extra Werkzeug things you might be asked about
 | What | Syntax | Use case |
 |---|---|---|
-| `generate_password_hash(pw, method='pbkdf2:sha256')` | choose algorithm | Specify hashing method |
 | `secure_filename(name)` | `from werkzeug.utils import secure_filename` | Sanitise uploaded filenames |
 
 ---
@@ -173,7 +175,10 @@ examiner might ask you to add live. Organised by library.
 | `{{ url_for('admin.treks') }}` | links | Generate URLs |
 | `{{ data | tojson }}` | charts | Convert Python data → JSON for JS |
 | `{% set x = ... %}` | dashboard | Define a template variable |
-| filters: `| length`, `| selectattr`, `| map`, `| list` | dashboards | Transform data in template |
+| `{% macro sidenav() %}` | `base.html` | Reusable template function — the sidebar nav is defined once and rendered in both the desktop rail and the mobile drawer |
+| filters: `| length`, `| selectattr`, `| map(attribute=...)`, `| sort(attribute=...)`, `| first`, `| sum`, `| list`, `| lower`, `| round`, `| join` | dashboards + tables | Transform data in template (e.g. next upcoming trek = active bookings sorted by start date, first item) |
+| `{{ trek.start_date.strftime('%d %b %Y') }}` | dates | Format a Python date inside the template |
+| `{{ '{:,.0f}'.format(trek.price) }}` | prices | Thousands-separated price display (₹8,500) |
 
 ### Extra Jinja2 filters you might be asked to use
 | Filter | Example | Use |
@@ -186,7 +191,30 @@ examiner might ask you to add live. Organised by library.
 
 ---
 
-## 6. Quick "modify the code live" cheat-sheet
+## 6. Frontend libraries (CDN — no build step)
+
+### ApexCharts (charts)
+| What | Used as | What it does |
+|---|---|---|
+| `new ApexCharts(el, options)` | inside `rlChart()` in `base.html` | Creates a chart bound to a DOM element |
+| `.render()` | same | Draws the chart (with built-in animation) |
+| `rlChart('#id', {...})` | every dashboard | OUR wrapper — deep-merges the shared Ridgeline theme (fonts, grid, palette `RL.c`) into the options, then renders |
+| Chart types used | — | `donut` (status mixes), `bar` (difficulty, distributed colors), horizontal `bar` (top treks, participants) |
+| Data flow | — | Flask → `{{ data \| tojson }}` in `{% block scripts %}` → JS object → series/labels |
+
+### Animate.css (animations)
+| What | Used as | What it does |
+|---|---|---|
+| `animate__animated animate__fadeInUp` | page heads, sections, cards | Pure-CSS entrance animation — works even with JS disabled |
+| `.d1 … .d8` | our own utility classes in `base.html` | `animation-delay` stagger (0.05 s steps) so sections reveal in sequence |
+| `--animate-duration` | `:root` in `base.html` | Global speed override (0.55 s) |
+
+### Bootstrap 5 behaviors used
+`offcanvas` (mobile sidebar drawer), dismissible alerts, grid/utilities. Everything else is our own CSS in `base.html` (design tokens + component classes — see DEV_NOTES §9b).
+
+---
+
+## 7. Quick "modify the code live" cheat-sheet
 
 Common examiner requests and the exact method to reach for:
 
@@ -203,10 +231,11 @@ Common examiner requests and the exact method to reach for:
 
 ---
 
-## 7. The mental model (one paragraph)
+## 8. The mental model (one paragraph)
 
 - **Flask** routes browser requests to Python functions and returns responses.
 - **Flask-SQLAlchemy** turns tables into Python classes; `.query` reads, `db.session.add/commit` writes.
 - **Flask-Login** manages who is logged in via session cookies and `current_user`.
 - **Werkzeug** hashes passwords so they're never stored in plain text.
 - **Jinja2** fills HTML templates with data from the routes.
+- **Bootstrap + our CSS tokens** style the pages; **ApexCharts** draws the dashboards; **Animate.css** adds entrance motion — all CDN, none of it required for core features.

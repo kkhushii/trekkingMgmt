@@ -1,49 +1,64 @@
 {% extends 'base.html' %}
 {% block title %}{{ user.name }} — User Details{% endblock %}
 {% block content %}
-<a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary btn-sm mb-3"><i class="bi bi-arrow-left"></i> Back to Users</a>
+<a href="{{ url_for('admin.users') }}" class="btn btn-ghost btn-sm mb-3 animate__animated animate__fadeInUp"><i class="bi bi-arrow-left me-1"></i>Back to Users</a>
 
-<h4 class="mb-3">{{ user.name }}</h4>
-
-<div class="card p-3 mb-4" style="max-width:600px">
-  <div class="row">
-    <div class="col-md-6"><strong>User ID:</strong> {{ user.id }}</div>
-    <div class="col-md-6"><strong>Email:</strong> {{ user.email }}</div>
-    <div class="col-md-6"><strong>Phone:</strong> {{ user.phone or '—' }}</div>
-    <div class="col-md-6"><strong>Role:</strong> {{ user.role }}</div>
-    <div class="col-md-6"><strong>Status:</strong>
-      <span class="badge {% if user.status == 'active' %}bg-success{% else %}bg-danger{% endif %}">{{ user.status }}</span>
+<div class="card mb-4 animate__animated animate__fadeInUp d1">
+  <div class="card-body">
+    <div class="d-flex align-items-center gap-3 flex-wrap mb-4">
+      <span class="avatar" style="width:52px; height:52px; font-size:1.1rem">{{ user.name[:1]|upper }}</span>
+      <div>
+        <h2 class="page-title" style="font-size:1.4rem">{{ user.name }}</h2>
+        <div class="d-flex align-items-center gap-2 mt-1">
+          <span class="role-chip">{{ user.role }}</span>
+          <span class="num" style="color:var(--fg-faint); font-size:.8rem">ID {{ user.id }}</span>
+        </div>
+      </div>
     </div>
-    <div class="col-md-6"><strong>Joined:</strong> {{ user.created_at.strftime('%d %b %Y') }}</div>
+    <div class="row g-3">
+      <div class="col-6 col-lg-3">
+        <div class="stat-label">Email</div>
+        <div class="mt-1">{{ user.email }}</div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-label">Phone</div>
+        <div class="mt-1">{% if user.phone %}<span class="num">{{ user.phone }}</span>{% else %}<span style="color:var(--fg-faint)">—</span>{% endif %}</div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-label">Status</div>
+        <div class="mt-1"><span class="badge-soft {% if user.status == 'active' %}green{% else %}red{% endif %}">{{ user.status }}</span></div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-label">Joined</div>
+        <div class="mt-1"><span class="num">{{ user.created_at.strftime('%d %b %Y') }}</span></div>
+      </div>
+    </div>
   </div>
 </div>
 
-<h5>Booking History ({{ bookings|length }})</h5>
-<div class="table-responsive">
-<table class="table table-hover align-middle">
-  <thead class="table-dark">
-    <tr><th>Booking ID</th><th>Trek</th><th>Location</th><th>Booked On</th><th>Status</th></tr>
-  </thead>
-  <tbody>
-  {% for b in bookings %}
-    <tr>
-      <td>{{ b.id }}</td>
-      <td>{{ b.trek.trek_name }}</td>
-      <td>{{ b.trek.location }}</td>
-      <td>{{ b.booking_date.strftime('%d %b %Y %H:%M') }}</td>
-      <td>
-        <span class="badge
-          {% if b.status == 'Booked' %}bg-primary
-          {% elif b.status == 'Completed' %}bg-success
-          {% else %}bg-secondary{% endif %}">
-          {{ b.status }}
-        </span>
-      </td>
-    </tr>
-  {% else %}
-    <tr><td colspan="5" class="text-muted text-center">No bookings yet.</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
+<div class="animate__animated animate__fadeInUp d2">
+  <h5 class="mb-3">Booking history <span class="num" style="color:var(--fg-muted); font-size:.9rem">({{ bookings|length }})</span></h5>
+  <div class="card table-shell">
+    <div class="table-responsive">
+      <table class="table table-modern align-middle">
+        <thead>
+          <tr><th>Booking ID</th><th>Trek</th><th>Location</th><th>Booked On</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+        {% for b in bookings %}
+          <tr>
+            <td><span class="num">{{ b.id }}</span></td>
+            <td class="fw-semibold">{{ b.trek.trek_name }}</td>
+            <td>{{ b.trek.location }}</td>
+            <td><span class="num">{{ b.booking_date.strftime('%d %b %Y %H:%M') }}</span></td>
+            <td><span class="badge-soft {% if b.status == 'Booked' %}blue{% elif b.status == 'Completed' %}green{% else %}zinc{% endif %}">{{ b.status }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center py-4" style="color:var(--fg-faint)">No bookings yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
 {% endblock %}

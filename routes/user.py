@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
 from functools import wraps
+from datetime import date
 from models import db, Trek, Booking, User
 from werkzeug.security import generate_password_hash
 
@@ -35,7 +36,7 @@ def dashboard():
     }
 
     return render_template('user/dashboard.html', open_treks=open_treks,
-                           my_bookings=my_bookings, stats=stats)
+                           my_bookings=my_bookings, stats=stats, today=date.today())
 
 
 @user_bp.route('/treks')
@@ -151,7 +152,7 @@ def profile():
         current_user.phone = request.form.get('phone', current_user.phone).strip()
         new_password = request.form.get('new_password', '')
         if new_password:
-            current_user.password_hash = generate_password_hash(new_password)
+            current_user.password_hash = generate_password_hash(new_password, method='pbkdf2:sha256')
         db.session.commit()
         flash('Profile updated.', 'success')
         return redirect(url_for('user.profile'))
