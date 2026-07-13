@@ -6,4 +6,11 @@ __pycache__/
 .env
 .venv
 venv/
+exports/
 .DS_Store
+
+# Excluded from the repo (kept locally — prep/reference docs)
+VIDEO_SCRIPT.md
+README.md
+LIBRARY_METHODS.md
+DEV_NOTES.md

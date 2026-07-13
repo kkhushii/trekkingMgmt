@@ -1,6 +1,7 @@
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
 from datetime import datetime
+import secrets
 
 db = SQLAlchemy()
 
@@ -15,6 +16,7 @@ class User(UserMixin, db.Model):
     role = db.Column(db.String(20), nullable=False)  # admin / staff / trekker
     phone = db.Column(db.String(20))
     status = db.Column(db.String(20), default='active')  # active / blacklisted / pending
+    token = db.Column(db.String(64), unique=True, index=True)  # API auth token (Bearer)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     # Relationships
@@ -32,6 +34,10 @@ class User(UserMixin, db.Model):
 
     def is_active_user(self):
         return self.status == 'active'
+
+    def generate_token(self):
+        self.token = secrets.token_hex(32)
+        return self.token
 
 
 class Trek(db.Model):
